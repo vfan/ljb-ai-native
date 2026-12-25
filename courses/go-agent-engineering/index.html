@@ -1,54 +1,51 @@
 <!doctype html>
 <html lang="zh-CN">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>全栈 Agent 开发实践</title>
-    <link rel="stylesheet" href="../../assets/css/main.css" />
-  </head>
-  <body data-course="agent" data-chapter="00" class="launch-page agent-course-page">
-    <header class="topbar">
-      <a class="brand" href="../../index.html"><span class="brand-mark">全</span><span>全栈 Agent 开发实践</span></a>
-      <div class="topbar-actions"><a class="platform-link" href="../../index.html">课程平台</a><button class="chapter-switch" type="button" data-chapter-menu aria-haspopup="menu" aria-expanded="false">章节目录</button><button class="icon-button" data-theme-toggle aria-label="切换深色模式">◐</button></div>
-    </header>
-
-    <main class="launch-main">
-      <section class="launch-hero" aria-labelledby="page-title">
-        <p class="eyebrow">FULL-STACK AGENT ENGINEERING · GO + EINO + REACT</p>
-        <div class="launch-hero-grid">
-          <div>
-            <p class="chapter-count">9 章 · 贯穿式课程</p>
-            <h1 id="page-title">构建全栈 Agent 应用，<em>从工具调用做到可靠交付</em></h1>
-            <p class="course-position">以真实的 <code class="inline-code">eino-oa</code> 仓库为主线，结合 React 前端与 Go 服务端，重点学习 Eino 的组件编排、服务端落地与效果评测。</p>
-          </div>
-          <aside class="system-brief" aria-label="学业助手说明">
-            <span class="brief-status"><i></i> BUILD THE WORKER</span>
-            <h2>学业助手</h2>
-            <p>课程围绕一个大学生信息管理系统，构建能查询学生、读取成绩、生成分析报告的学业助手。</p>
-            <div class="brief-stack"><span>Go</span><b>+</b><span>Eino</span><b>+</b><span>Tools</span><b>+</b><span>Business API</span></div>
-            <p class="brief-foot">重点不是背 Agent API，而是理解模型如何在边界内完成工作。</p>
-          </aside>
-        </div>
-      </section>
-
-      <section class="closing-question" aria-labelledby="learning-path"><p class="section-kicker">学习路线</p><h2 id="learning-path">先做出助手，再检查它做得对不对。</h2><p>需要能读懂 Go 的函数、结构体与错误处理，并了解 HTTP 和 JSON。遇到不熟悉的框架名，可以先按中文职责理解，再回到代码看它如何实现。</p><ol><li><strong>第 1—4 章：</strong>用 Eino 连接模型和查询工具，理解学业报告怎样生成。</li><li><strong>第 5—7 章：</strong>扩展外部调用、文档问答与业务流程。</li><li><strong>第 8—9 章：</strong>补上工具权限和故障处理，用测试样本与执行记录验收学业助手。</li></ol><p>源码案例放在本仓库的 <a href="../../examples/eino-oa/README.md">eino-oa 学业助手</a>（上游：<a href="https://github.com/vfan/eino-oa" target="_blank" rel="noreferrer">GitHub</a>）。章节中的 <code class="inline-code">backend/…</code> 路径相对于 <code class="inline-code">examples/eino-oa/</code>。</p></section>
-
-      <section class="agent-demo" aria-labelledby="demo-title">
-        <header class="discovery-header"><div><p class="section-kicker">先看最终效果</p><h2 id="demo-title">一句话，基于业务数据生成成绩报告。</h2></div><p>下面是课程最终要实现的效果示例：模型负责理解请求，Agent 负责查询数据并组织结果。</p></header>
-        <div class="agent-demo-grid"><div class="agent-chat-card"><span class="demo-label">用户</span><p>帮我生成张三的成绩报告，顺便告诉我哪门课最需要补强。</p><span class="demo-label assistant-label">学业助手</span><p>我先查询张三的学生信息和成绩，再计算平均分、及格率和最低分课程。</p><div class="demo-trace"><span>query_student</span><i>→</i><span>query_grades</span><i>→</i><span>grade_analysis</span></div></div><div class="agent-report-card"><div class="report-heading"><span>学生成绩报告</span><strong>张三 · 1001</strong></div><div class="report-metrics"><div><small>平均分</small><b>87.4</b></div><div><small>及格率</small><b>100%</b></div><div><small>课程数</small><b>6</b></div></div><p>需要优先补强：数据结构（72 分）。建议结合错题和章节练习安排下一步学习。</p></div></div>
-      </section>
-
-      <section class="closing-question" aria-labelledby="evaluation-title"><p class="section-kicker">从实现到验证</p><h2 id="evaluation-title">做出学业助手之后，<br />用测试结果说明它是否可靠。</h2><p>第 9 章围绕六类样本检查回答与工具执行，比较修改前后的结果，完成一份验收表。</p><a class="button primary" href="chapters/chapter-09-evaluation-contract.html">进入第 9 章：测试与验收 <span>→</span></a><p>选做：<a href="../../examples/meeting-eval/README.md">会议行动项评测台</a>，进一步练习批量评分与版本对比。</p></section>
-
-      <section class="closing-question" id="closing-question">
-        <p class="section-kicker">先建立正确的对象</p>
-        <h2>Agent 不是更长的提示词，<br />而是一套可观察、可约束的执行循环。</h2>
-        <p>下一步，先分清网页对话、大模型和 Agent，再理解“推理 + 执行”的基本循环。</p>
-        <a class="button primary" href="chapters/chapter-01-llm-agent-react.html">进入 Chapter 1：看懂 Agent <span>→</span></a>
-      </section>
-    </main>
-
-    <footer>全栈 Agent 开发实践 · 从 Eino 编排到效果验证</footer>
-    <script src="../../assets/js/common.js"></script>
-  </body>
-</html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>全栈 Agent 开发实践 · 课程大纲</title>
+  <meta name="description" content="以学业助手为例，使用 Go 和 Eino 开发智能体应用。课程涵盖模型调用、工具执行、会话服务、业务编排与测试验收。">
+  <link rel="stylesheet" href="../../assets/css/main.css">
+  <link rel="stylesheet" href="../../assets/css/home.css">
+  <link rel="next" href="chapters/chapter-01-llm-agent-react.html">
+</head>
+<body id="top" class="academic syllabus" data-course="agent" data-chapter="HOME">
+<header class="topbar">
+  <a class="brand" href="../../index.html">AI Native</a>
+  <div class="topbar-actions"><a class="platform-link" href="../../index.html">课程目录</a><button class="chapter-switch" type="button" data-chapter-menu aria-expanded="false">章节导航</button><button class="icon-button" data-theme-toggle aria-label="切换深色模式">◐</button></div>
+</header>
+<main class="catalog launch-main">
+  <header class="intro"><h1>全栈 Agent 开发实践</h1><p>以学业助手为例，使用 Go 和 Eino 开发智能体应用。课程涵盖模型调用、工具执行、会话服务、业务编排与测试验收。</p></header>
+  <section id="prepare"><h2>课程信息</h2>
+    <dl>
+      <dt>课程结构</dt><dd>4 个模块，共 10 章</dd>
+      <dt>前置知识</dt><dd>Go 基础、HTTP、JSON 和数据库</dd>
+      <dt>开发环境</dt><dd>Go 1.25.5、CGO、Node.js 20.19+ 或 22.12+。独立实验仅需 Go 1.23 或更高版本。</dd>
+      <dt>教学资源</dt><dd><a href="../../examples/eino-oa/README.md">学业助手项目说明 ↗</a><a href="../../examples/agent-labs/README.md">独立实验说明 ↗</a></dd>
+      <dt>实验说明</dt><dd>真实模型调用需要 API 密钥。工具循环、并行取数与流式响应可使用固定数据离线练习。</dd>
+    </dl>
+  </section>
+  <section id="route"><h2 id="chapters">课程大纲</h2>
+    <div class="track"><h3>一、大模型应用基础</h3><div>
+      <a href="chapters/chapter-01-llm-agent-react.html"><b>01</b><span>项目概述与开发环境</span></a>
+      <a href="chapters/chapter-02-eino-chatmodel.html"><b>02</b><span>模型 API 与 Eino ChatModel</span></a>
+      <a href="chapters/chapter-03-prompt-chain.html"><b>03</b><span>Prompt 与结构化输出</span></a>
+    </div></div>
+    <div class="track"><h3>二、Agent 核心机制</h3><div>
+      <a href="chapters/chapter-04-tool-agent.html"><b>04</b><span>Tool Calling 与 ReAct Agent</span></a>
+      <a href="chapters/chapter-05-workflow.html"><b>05</b><span>Chain、Graph 与 Workflow</span></a>
+      <a href="chapters/chapter-06-context.html"><b>06</b><span>会话与上下文管理</span></a>
+    </div></div>
+    <div class="track"><h3>三、Agent 应用与评估</h3><div>
+      <a href="chapters/chapter-07-http.html"><b>07</b><span>Agent 服务接口与流式响应</span></a>
+      <a href="chapters/chapter-08-acceptance.html"><b>08</b><span>Agent 测试与评估</span></a>
+    </div></div>
+    <div class="track"><h3>四、外部集成与人工确认</h3><div>
+      <a href="chapters/chapter-09-skill-api.html"><b>09</b><span>Skill 与外部 API 集成</span></a>
+      <a href="chapters/chapter-10-approval.html"><b>10</b><span>人工确认与任务恢复</span></a>
+    </div></div>
+  </section>
+</main>
+<footer class="colophon"><a href="../../index.html">← 课程目录</a><a href="#top">返回顶部 ↑</a></footer>
+<script src="../../assets/js/common.js"></script>
+</body></html>

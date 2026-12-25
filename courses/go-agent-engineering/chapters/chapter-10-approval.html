@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 10 章　人工确认与任务恢复 · 全栈 Agent 开发实践</title>
+<link rel="stylesheet" href="../../../assets/vendor/prism/themes/prism-okaidia.css">
+<link rel="stylesheet" href="../../../assets/css/main.css"><link rel="stylesheet" href="../../../assets/css/agent-course.css">
+<link rel="stylesheet" href="../../../assets/css/home.css">
+</head><body class="academic agent-chapter-page fieldbook" data-course="agent" data-chapter="10">
+<header class="topbar">
+  <a class="brand" href="../index.html">全栈 Agent 开发实践</a>
+  <div class="topbar-actions"><a class="platform-link" href="../../../index.html">课程目录</a><button class="chapter-switch" type="button" data-chapter-menu aria-expanded="false">章节导航</button><button class="icon-button" data-theme-toggle aria-label="切换深色模式">◐</button></div>
+</header>
+<main class="chapter-layout"><nav class="chapter-nav" aria-label="本章目录"><p>本章内容</p><a href="#s1">暂停位置</a>
+<a href="#s2">恢复流程</a>
+<a href="#s3">故障推演</a>
+<a href="#s4">状态检查</a>
+</nav>
+<article class="chapter agent-chapter"><header class="chapter-header">
+<p class="eyebrow">第 10 章</p>
+          <h1>人工确认与任务恢复</h1>
+<p class="lead">以数据结构成绩从 72 改为 82 为例，设计可以安全暂停和恢复的工作流。只使用课堂状态，不修改数据库。</p><div class="target">本章任务　·　设计可恢复的审批状态机</div></header>
+<section id="s1"><p class="section-kicker">01 / 暂停位置</p><h2>先形成待确认的提案</h2>
+<p>把自然语言请求转换为待审核记录，写操作之前暂停。确认界面必须让审核者看到学生、课程、原值、新值和依据。单独一句“可以”不能说明批准了哪组参数。</p>
+<div class="code-block"><div class="code-header"><span>教学快照 · 非项目现有接口</span><button class="copy-code" type="button">复制</button></div><pre><code class="language-json">{"operation":"op-17","actor":"teacher-7","student_id":1001,
+ "course":"数据结构","before":72,"after":82,"revision":4,
+ "state":"awaiting_confirmation"}</code></pre></div>
+</section>
+<section id="s2"><p class="section-kicker">02 / 恢复流程</p><h2>恢复前重新核对什么？</h2>
+<table class="comparison"><thead><tr><th>环节</th><th>需要保留或验证的内容</th></tr></thead><tbody><tr><td>Interrupt</td><td>写入前暂停，返回待确认提案</td></tr><tr><td>Checkpoint</td><td>保存操作 ID、当前节点、参数版本、过期时间</td></tr><tr><td>Resume</td><td>重新验证身份、权限、参数、数据版本与确认有效性</td></tr><tr><td>Commit</td><td>同一事务中更新业务数据并保存幂等结果</td></tr></tbody></table>
+<p>会话历史只记得讨论过什么；检查点记录程序从哪里继续。恢复时从待确认节点继续，不从头重放已经完成的副作用。</p>
+</section>
+<section id="s3"><p class="section-kicker">03 / 故障推演</p><h2>同一张确认单，会有四种结局</h2>
+<h3>提案 op-17 · 72 → 82</h3>
+<table class="comparison">
+  <thead><tr><th scope="col">场景</th><th scope="col">处理过程与结果</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">批准</th><td>确认仍然有效、调用者仍有权限，且数据版本仍为 4：按版本条件将成绩从 72 改为 82，并保存操作结果。若更新时发现版本冲突，则停止提交。</td></tr>
+    <tr><th scope="row">成绩已变化</th><td>数据库中的成绩已变为 76，原来的“72 → 82”确认不再适用。旧提案失效，重新展示“76 → 82”，等待用户重新确认。</td></tr>
+    <tr><th scope="row">重复提交</th><td>同一调用者、操作 ID 和参数已有完成记录：返回已保存的结果，不再次修改成绩。若操作 ID 相同但参数不同，拒绝复用。</td></tr>
+    <tr><th scope="row">权限撤销</th><td>恢复执行时发现调用者已无修改权限：停止执行并记录拒绝。此前获得的确认不能覆盖当前的权限检查。</td></tr>
+  </tbody>
+</table>
+<p>请求超时后先查持久化结果。若操作 ID 相同但参数不同，拒绝复用。同一操作并发提交时，需要唯一约束或受控事务，不能只依赖前端禁用按钮。</p>
+</section>
+<section id="s4"><p class="section-kicker">04 / 状态检查</p><h2>如果提交后服务恰好重启</h2>
+<div class="code-block"><div class="code-header"><span>事务设计 · 伪代码</span><button class="copy-code" type="button">复制</button></div><pre><code class="language-none">BEGIN
+  锁定提案，验证调用者、权限、参数与时效
+  若已经完成，返回已存结果
+  按学生、课程及旧版本更新；若影响行数不是 1，回滚
+  保存本次操作结果及审计记录
+COMMIT</code></pre></div>
+<p>如果副作用发生在另一个系统，单库事务不能覆盖它。需要下游支持幂等或提供结果核查机制，再决定是否补偿。</p>
+</section>
+<footer class="chapter-footer"><a href="chapter-09-skill-api.html">← Skill 与外部 API 集成</a><a class="next-question" href="../index.html">课程大纲 →</a></footer></article></main>
+<footer class="colophon"><a href="../index.html">全栈 Agent 开发实践 · 课程大纲</a><a href="../../../index.html">课程目录</a></footer>
+<script src="../../../assets/vendor/prism/prism.js"></script><script src="../../../assets/vendor/prism/components/prism-go.min.js"></script><script src="../../../assets/vendor/prism/components/prism-json.min.js"></script><script src="../../../assets/vendor/prism/components/prism-bash.min.js"></script><script src="../../../assets/vendor/prism/components/prism-http.min.js"></script>
+<script src="../../../assets/js/common.js"></script>
+</body></html>

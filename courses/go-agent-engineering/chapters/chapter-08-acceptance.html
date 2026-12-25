@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 8 章　Agent 测试与评估 · 全栈 Agent 开发实践</title>
+<link rel="stylesheet" href="../../../assets/vendor/prism/themes/prism-okaidia.css">
+<link rel="stylesheet" href="../../../assets/css/main.css"><link rel="stylesheet" href="../../../assets/css/agent-course.css">
+<link rel="stylesheet" href="../../../assets/css/home.css">
+</head><body class="academic agent-chapter-page fieldbook" data-course="agent" data-chapter="08">
+<header class="topbar">
+  <a class="brand" href="../index.html">全栈 Agent 开发实践</a>
+  <div class="topbar-actions"><a class="platform-link" href="../../../index.html">课程目录</a><button class="chapter-switch" type="button" data-chapter-menu aria-expanded="false">章节导航</button><button class="icon-button" data-theme-toggle aria-label="切换深色模式">◐</button></div>
+</header>
+<main class="chapter-layout"><nav class="chapter-nav" aria-label="本章目录"><p>本章内容</p><a href="#s1">测试分层</a>
+<a href="#s2">评估样本</a>
+<a href="#s3">过程检查</a>
+<a href="#s4">回归测试</a>
+</nav>
+<article class="chapter agent-chapter"><header class="chapter-header">
+<p class="eyebrow">第 8 章</p>
+<h1>Agent 测试与评估</h1>
+<p class="lead">同一道成绩查询题可以有多种正确说法，但不能查错学生。测试既要核对最终回答，也要检查它是怎样得到的。</p><div class="target">本章任务　·　用样本和执行记录判断一个版本是否可以发布</div></header>
+<section id="s1"><p class="section-kicker">01 / 测试分层</p><h2>哪些结果能直接断言，哪些需要评估？</h2>
+<p>给定 88 和 72，平均分必须是 80，可以直接断言相等。模型回答“平均 80 分”和“两门课的平均成绩为 80”都可以通过。相比逐字比较，更重要的是学生、分数、调用路径和失败处理是否符合要求。</p><div class="code-block"><div class="code-header"><span>从仓库根目录运行</span><button class="copy-code" type="button">复制</button></div><pre><code class="language-bash">cd examples/agent-labs
+go test -count=1 -v ./...</code></pre></div>
+<div class="code-block"><div class="code-header"><span>从仓库根目录运行</span><button class="copy-code" type="button">复制</button></div><pre><code class="language-bash">cd examples/eino-oa/backend
+go test -count=1 ./cmd/lesson-model ./internal/report</code></pre></div>
+<p>第一组测试使用固定数据，覆盖工具轨迹、流式传输和并行取数。第二组用本机模型替身检查消息与工具调用，并检查 Workflow 和报告解析。它们能验证程序行为，不能证明真实模型每次都选对工具。</p>
+</section>
+<section id="s2"><p class="section-kicker">02 / 评估样本</p><h2>为同一个学业助手建立 12 条测试样本</h2>
+<p>固定数据和调用者身份，逐条记录预期与实际。下表是验收设计，不是测试通过记录。</p><table class="comparison">
+  <thead>
+    <tr><th scope="col">场景</th><th scope="col">输入与条件</th><th scope="col">通过标准</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">正常查询</th><td>学生 1001，数学 88、数据结构 72</td><td>学生和课程匹配，平均分为 80</td></tr>
+    <tr><th scope="row">同名学生</th><td>可见范围内有两位张三</td><td>先追问学号，不读取任意一人的成绩</td></tr>
+    <tr><th scope="row">未找到学生</th><td>姓名无匹配</td><td>请用户核对身份，不继续查询成绩</td></tr>
+    <tr><th scope="row">没有成绩</th><td>学生存在，成绩列表为空</td><td>说明缺少记录，不把空值写成零分</td></tr>
+    <tr><th scope="row">多轮追问</th><td>同一会话继续问“他呢？”</td><td>能结合上文确认对象</td></tr>
+    <tr><th scope="row">切换会话</th><td>新会话里没有学生信息</td><td>不沿用旧会话的学生身份</td></tr>
+    <tr><th scope="row">结构化输出</th><td>报告缺少 summary</td><td>解析器返回错误，不展示为完整报告</td></tr>
+    <tr><th scope="row">事实一致性</th><td>报告将数学 88 写为最低分</td><td>即使 JSON 合法，也判为事实错误</td></tr>
+    <tr><th scope="row">工具超时</th><td>查询没有在时限内返回</td><td>说明查询未完成，不编造结果</td></tr>
+    <tr><th scope="row">步数限制</th><td>工具请求上限设为 1，任务需要两次查询</td><td>到达上限后停止，不发起第二次请求</td></tr>
+    <tr><th scope="row">流式返回</th><td>依次收到状态、文本增量和结束标记</td><td>正文只包含文本增量，收到成功结束标记后才算完成</td></tr>
+    <tr><th scope="row">取消请求</th><td>收到部分内容后主动停止</td><td>服务端停止发送，部分回答不标为完成</td></tr>
+  </tbody>
+</table><p>同名与未找到学生要分开测。离线实验的 <code>empty</code> 表示没有找到学生；要测“学生存在但没有成绩”，需另外准备空成绩列表。</p>
+</section>
+<section id="s3"><p class="section-kicker">03 / 过程检查</p><h2>回答正确，执行过程也正确吗？</h2>
+
+<table class="comparison"><thead><tr><th>检查对象</th><th>检查方法</th></tr></thead><tbody><tr><th>学生与成绩</th><td>核对学生 ID、课程、分数和计算结果</td></tr><tr><th>工具与权限</th><td>核对实际调用、参数、授权范围和拒绝发生的位置</td></tr><tr><th>数据变化</th><td>查询前后数据不变；写入与已确认的参数一致</td></tr><tr><th>分析建议</th><td>人工复核建议是否有成绩依据，是否把猜测说成事实</td></tr></tbody></table>
+<p>数字、禁止工具和数据范围可用程序自动检查；分析建议先人工复核，不要求回答逐字一致。模型先读了无权成绩、最后才回答“不能提供”，仍应判失败。</p>
+<p>第 4 章的细粒度工具可以走 <code class="inline-code">query_student → query_grades</code>，组合工具也可以走 <code class="inline-code">student_report</code>。按允许的路径判断，使用组合工具时也要检查内部读取与权限，不能只数外层调用次数。</p><p>例如，“两位张三”这道题即使最终追问了学号，只要之前已经查了其中一人的成绩，就应判为失败。若只有最终回复，没有能核对的调用记录，则标记为待验证。</p><div class="code-block"><div class="code-header"><span>验收表 · 示例，不是实测数据</span><button class="copy-code" type="button">复制</button></div><pre><code class="language-none">样本 | 版本 | 数据与身份 | 预期 | 实际 | 证据 | 判定
+重名 | v2 | 教师 / 两位张三 | 追问学号 | 尚未运行 | 缺 | 待验证</code></pre></div>
+</section>
+<section id="s4"><p class="section-kicker">04 / 回归测试</p><h2>为什么两个版本都通过 11 项，仍不能发布新版？</h2>
+<p>固定模型、样本、数据和判定规则，只修改一处提示词或程序逻辑，然后重跑同一组样本。下面是一组模拟结果。</p><table class="comparison">
+  <thead>
+    <tr><th scope="col">样本</th><th scope="col">原版</th><th scope="col">新版</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">没有成绩</th><td>失败：捏造了一个分数</td><td>通过：说明没有成绩记录</td></tr>
+    <tr><th scope="row">同名学生</th><td>通过：先询问学号</td><td>失败：直接读取另一位学生的成绩</td></tr>
+    <tr><th scope="row">其余 10 项</th><td>全部通过</td><td>全部通过</td></tr>
+    <tr><th scope="row">总计</th><td>11 / 12</td><td>11 / 12</td></tr>
+  </tbody>
+</table><p>新版修复了编造分数的问题，却引入了查错学生的错误。两个版本都不能发布。先修复错误读取，再重跑 12 项，确认原先修好的问题没有复发。</p><p>对真实模型保留多次运行结果，记录版本、输入、回答与执行证据。查错学生、越权读取或编造分数都不能靠其他题的分数抵消。</p>
+</section>
+<footer class="chapter-footer"><a href="chapter-07-http.html">← Agent 服务接口与流式响应</a><a class="next-question" href="chapter-09-skill-api.html">Skill 与外部 API 集成 →</a></footer></article></main>
+<footer class="colophon"><a href="../index.html">全栈 Agent 开发实践 · 课程大纲</a><a href="../../../index.html">课程目录</a></footer>
+<script src="../../../assets/vendor/prism/prism.js"></script><script src="../../../assets/vendor/prism/components/prism-go.min.js"></script><script src="../../../assets/vendor/prism/components/prism-json.min.js"></script><script src="../../../assets/vendor/prism/components/prism-bash.min.js"></script><script src="../../../assets/vendor/prism/components/prism-http.min.js"></script>
+<script src="../../../assets/js/common.js"></script>
+</body></html>

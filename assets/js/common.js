@@ -1,7 +1,11 @@
 (function () {
   const themeKey = 'album-course-theme';
-  if (localStorage.getItem(themeKey) === 'dark') document.body.classList.add('dark');
-  document.querySelectorAll('[data-theme-toggle]').forEach((button) => button.addEventListener('click', () => { document.body.classList.toggle('dark'); localStorage.setItem(themeKey, document.body.classList.contains('dark') ? 'dark' : 'light'); }));
+  const preferences = (() => {
+    if (document.body.classList.contains('academic')) return null;
+    try { return window.localStorage; } catch { return null; }
+  })();
+  if (preferences?.getItem(themeKey) === 'dark') document.body.classList.add('dark');
+  document.querySelectorAll('[data-theme-toggle]').forEach((button) => button.addEventListener('click', () => { document.body.classList.toggle('dark'); preferences?.setItem(themeKey, document.body.classList.contains('dark') ? 'dark' : 'light'); }));
   document.querySelectorAll('.reveal-answer').forEach((button) => button.addEventListener('click', () => { const answer = button.nextElementSibling; const hidden = answer.hasAttribute('hidden'); answer.toggleAttribute('hidden'); button.textContent = hidden ? '收起分析' : '查看分析'; }));
   document.querySelectorAll('.copy-code').forEach((button) => button.addEventListener('click', async () => { await navigator.clipboard.writeText(button.closest('.code-block').querySelector('code').innerText); const label = button.textContent; button.textContent = '已复制'; setTimeout(() => button.textContent = label, 1200); }));
 
@@ -16,15 +20,17 @@
       ['11', '性能优化', 'chapters/chapter-performance-cache.html'], ['12', '项目验收', 'chapters/chapter-final-review.html']
     ];
     const agentChapters = [
-      ['01', '大模型、对话与 Agent', 'chapters/chapter-01-llm-agent-react.html'],
-      ['02', 'Eino 与 ChatModel', 'chapters/chapter-02-eino-chatmodel.html'],
-      ['03', 'Prompt 与 Chain', 'chapters/chapter-03-prompt-chain.html'],
-      ['04', 'Tool、ReAct 与会话', 'chapters/chapter-04-tool-agent.html'],
-      ['05', 'Skill 与外部 Agent', 'chapters/chapter-05-skill-api.html'],
-      ['06', 'Retriever 与 RAG', 'chapters/chapter-06-rag.html'],
-      ['07', 'Graph 与 Workflow', 'chapters/chapter-07-graph-workflow.html'],
-      ['08', '工具调用的安全与故障处理', 'chapters/chapter-08-agent-product.html'],
-      ['09', '测试与验收学业助手', 'chapters/chapter-09-evaluation-contract.html']
+      ["HOME", "课程大纲", "index.html"],
+      ["01", "项目概述与开发环境", "chapters/chapter-01-llm-agent-react.html"],
+      ["02", "模型 API 与 Eino ChatModel", "chapters/chapter-02-eino-chatmodel.html"],
+      ["03", "Prompt 与结构化输出", "chapters/chapter-03-prompt-chain.html"],
+      ["04", "Tool Calling 与 ReAct Agent", "chapters/chapter-04-tool-agent.html"],
+      ["05", "Chain、Graph 与 Workflow", "chapters/chapter-05-workflow.html"],
+      ["06", "会话与上下文管理", "chapters/chapter-06-context.html"],
+      ["07", "Agent 服务接口与流式响应", "chapters/chapter-07-http.html"],
+      ["08", "Agent 测试与评估", "chapters/chapter-08-acceptance.html"],
+      ["09", "Skill 与外部 API 集成", "chapters/chapter-09-skill-api.html"],
+      ["10", "人工确认与任务恢复", "chapters/chapter-10-approval.html"]
     ];
     const kafkaChapters = [
       ['01', '同步订单链路为什么失控', 'index.html'],
@@ -74,17 +80,17 @@
       ['15', 'Koa Web Framework', 'chapters/chapter-15-web-framework.html']
     ];
     const dshPluginChapters = [
-      ['HOME', '课程首页', 'index.html'],
-      ['01', '插件是什么，什么时候该写插件', 'chapters/chapter-01.html'],
-      ['02', '运行环境与七环节地图', 'chapters/chapter-02.html'],
-      ['03', '第一个插件', 'chapters/chapter-03.html'],
-      ['04', '事件、工具与服务', 'chapters/chapter-04.html'],
-      ['05', '配置与组合', 'chapters/chapter-05.html'],
-      ['06', '最小 Client 插件', 'chapters/chapter-06.html'],
-      ['07', '真实插件代码解读', 'chapters/chapter-07.html'],
-      ['08', '调试、打包与分发', 'chapters/chapter-08.html'],
-      ['09', '综合项目：工具调用计数器', 'chapters/chapter-09.html'],
-      ['A', '附录 A：JS/TS/Node 基础', 'chapters/appendix-a.html']
+      ["HOME", "课程大纲", "index.html"],
+      ["01", "插件的适用场景与信任边界", "chapters/chapter-01.html"],
+      ["02", "运行环境与插件生命周期", "chapters/chapter-02.html"],
+      ["03", "插件的编写与加载", "chapters/chapter-03.html"],
+      ["04", "事件、工具与服务依赖", "chapters/chapter-04.html"],
+      ["05", "配置、状态与界面插槽", "chapters/chapter-05.html"],
+      ["06", "Client 插件与 Host 通信", "chapters/chapter-06.html"],
+      ["07", "声音通知插件源码分析", "chapters/chapter-07.html"],
+      ["08", "插件调试、打包与分发", "chapters/chapter-08.html"],
+      ["09", "综合项目：工具调用计数器", "chapters/chapter-09.html"],
+      ["A", "JavaScript、TypeScript 与 Node.js 基础", "chapters/appendix-a.html"]
     ];
     const data = document.body.dataset;
     const chapters = data.course === 'product-design'
@@ -110,7 +116,9 @@
       const target = inChapter ? (href === 'index.html' ? '../index.html' : href.replace('chapters/', '')) : href;
       const active = number === current;
       const isPart = /^P\d$/.test(number);
-      const label = /^\d+$/.test(number)
+      const label = document.body.classList.contains('academic')
+        ? (number === 'HOME' ? '首页' : /^\d+$/.test(number) ? `第 ${Number(number)} 章` : `${data.course === 'agent' ? '选修' : '附录'} ${number}`)
+        : /^\d+$/.test(number)
         ? (data.course === 'product-design' ? `第 ${Number(number)} 课` : `Chapter ${Number(number)}`)
         : isPart ? `第${'一二三四五'[Number(number.slice(1)) - 1]}部分` : number === 'HOME' ? '课程首页' : data.course === 'product-design' && number === 'SUM' ? '课程总结' : `Appendix ${number}`;
       const classes = [active ? 'active' : '', isPart ? 'part' : ''].filter(Boolean).join(' ');
@@ -263,7 +271,7 @@
     const heading = article.querySelector('.chapter-header h1') || article.querySelector('h1');
     const chapterTitle = ((heading || {}).textContent || document.title || '').trim();
 
-    const stored = parseInt(localStorage.getItem(zoomKey), 10);
+    const stored = parseInt(preferences?.getItem(zoomKey), 10);
     let zoom = Math.min(zoomMax, Math.max(1, isNaN(stored) ? 1 : stored));
     let index = 0;
     let askedFullscreen = false;
@@ -292,7 +300,7 @@
       zoomLabel.textContent = zoomLabels[zoom];
       zoomOut.disabled = zoom <= 1;
       zoomIn.disabled = zoom >= zoomMax;
-      localStorage.setItem(zoomKey, String(zoom));
+      preferences?.setItem(zoomKey, String(zoom));
     }
 
     function render() {
@@ -475,6 +483,7 @@
       if (event.ctrlKey || event.metaKey || event.altKey) return;
       const el = document.activeElement;
       if (el && (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || el.isContentEditable)) return;
+      if (el?.matches('button,summary,a') && ['Enter', ' '].includes(event.key)) return;
 
       if (!isPlaying()) {
         if (event.key === 'f' || event.key === 'F') { event.preventDefault(); start(); }

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 6 章　会话与上下文管理 · 全栈 Agent 开发实践</title>
+<link rel="stylesheet" href="../../../assets/vendor/prism/themes/prism-okaidia.css">
+<link rel="stylesheet" href="../../../assets/css/main.css"><link rel="stylesheet" href="../../../assets/css/agent-course.css">
+<link rel="stylesheet" href="../../../assets/css/home.css">
+</head><body class="academic agent-chapter-page fieldbook" data-course="agent" data-chapter="06">
+<header class="topbar">
+  <a class="brand" href="../index.html">全栈 Agent 开发实践</a>
+  <div class="topbar-actions"><a class="platform-link" href="../../../index.html">课程目录</a><button class="chapter-switch" type="button" data-chapter-menu aria-expanded="false">章节导航</button><button class="icon-button" data-theme-toggle aria-label="切换深色模式">◐</button></div>
+</header>
+<main class="chapter-layout"><nav class="chapter-nav" aria-label="本章目录"><p>本章内容</p><a href="#s1">多轮对话</a>
+<a href="#s2">Session 与 Message</a>
+<a href="#s3">上下文窗口</a>
+</nav>
+<article class="chapter agent-chapter"><header class="chapter-header">
+<p class="eyebrow">第 6 章</p>
+<h1>会话与上下文管理</h1>
+<p class="lead">一次报告生成完成后，用户又问“他哪门课分数低？”应用需要先找到当前会话，再决定带上哪些历史消息。</p><div class="target">本章任务　·　识别历史消息的作用与会话隔离边界</div></header>
+<section id="s1"><p class="section-kicker">01 / 多轮对话</p><h2>只保留最后一句会怎样？</h2>
+<h3>本轮：他哪门课分数低？</h3>
+<table class="comparison">
+  <thead><tr><th scope="col">场景</th><th scope="col">传给模型的消息</th><th scope="col">处理结果</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">无历史</th><td>用户：他哪门课分数低？</td><td>缺少指代对象，应先询问学生姓名或学号，不能直接猜测。</td></tr>
+    <tr><th scope="row">保留上一轮</th><td>用户：查张三的成绩。<br>助手：数学 88 分，数据结构 72 分。<br>用户：他哪门课分数低？</td><td>根据上一轮识别“他”指张三，可以依据已提供的成绩比较，指出数据结构较低；如果要查询最新成绩，仍需重新访问业务数据。</td></tr>
+    <tr><th scope="row">切到新会话</th><td>新会话仅包含：<br>用户：他哪门课分数低？</td><td>不应继承旧会话的消息，应重新澄清对象。若仍知道张三的成绩，需要检查会话 ID 和服务端历史查询范围。</td></tr>
+  </tbody>
+</table>
+</section>
+<section id="s2"><p class="section-kicker">02 / Session 与 Message</p><h2>一次请求、一段会话、一个用户</h2>
+<p>Session 是一段会话，Message 是其中的一条消息。服务端先核对用户是否拥有该会话，再按顺序取出消息。一个用户可以同时拥有多个互相独立的会话。</p><table class="comparison"><thead><tr><th>范围</th><th>存放什么</th><th>何时使用</th></tr></thead><tbody><tr><td>单轮执行</td><td>本轮工具请求与结果</td><td>决定下一步</td></tr><tr><td>会话历史</td><td>按会话保存的对话消息</td><td>解释追问</td></tr><tr><td>长期偏好（设计）</td><td>获准保留的跨会话信息</td><td>有来源、范围和删除入口时才用</td></tr></tbody></table>
+<p>业务事实以数据库为准。不能把旧回复“72 分”写进长期记忆，然后跳过成绩查询。项目用调用者 UserID 和会话 ID 一起加载会话，不能只信客户端提交的 ID。</p>
+</section>
+<section id="s3"><p class="section-kicker">03 / 上下文窗口</p><h2>40 条消息，不是 40 轮对话</h2>
+<div class="code-block"><div class="code-header"><span>eino-oa/backend/internal/handler/chat.go · L129–144</span><button class="copy-code" type="button">复制</button></div><pre><code class="language-go">// 只保留最近 N 条历史，避免长会话无限增长。
+	history := make([]agent.HistoryMessage, 0, len(session.Messages))
+	for _, m := range session.Messages {
+		if m.Role != "user" &amp;&amp; m.Role != "assistant" {
+			continue
+		}
+		history = append(history, agent.HistoryMessage{Role: m.Role, Content: m.Content})
+	}
+	if len(history) &gt; maxChatHistory {
+		history = history[len(history)-maxChatHistory:]
+	}
+
+	resp, err := h.chatAgent.Chat(c.Request.Context(), &amp;agent.ChatRequest{
+		Message: req.Message,
+		History: history,
+	})</code></pre></div>
+<p>这里只保留 user 和 assistant，再截取末尾 40 条。窗口按消息条数裁剪，无法保证 Token 一定够用；截断也可能丢掉代词的先行词。若要做摘要，保留对象、时间和未决问题，不把旧结论升级为权威数据。</p>
+</section>
+<footer class="chapter-footer"><a href="chapter-05-workflow.html">← Chain、Graph 与 Workflow</a><a class="next-question" href="chapter-07-http.html">Agent 服务接口与流式响应 →</a></footer></article></main>
+<footer class="colophon"><a href="../index.html">全栈 Agent 开发实践 · 课程大纲</a><a href="../../../index.html">课程目录</a></footer>
+<script src="../../../assets/vendor/prism/prism.js"></script><script src="../../../assets/vendor/prism/components/prism-go.min.js"></script><script src="../../../assets/vendor/prism/components/prism-json.min.js"></script><script src="../../../assets/vendor/prism/components/prism-bash.min.js"></script><script src="../../../assets/vendor/prism/components/prism-http.min.js"></script>
+<script src="../../../assets/js/common.js"></script>
+</body></html>

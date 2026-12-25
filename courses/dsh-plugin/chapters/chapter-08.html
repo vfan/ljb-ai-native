@@ -3,29 +3,29 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>第 8 章：调试、打包与分发 · DSH 插件开发</title>
+    <title>第 8 章　插件调试、打包与分发 · DSH 插件开发</title>
     <meta name="description" content="把七环节图展开成排障流程，再把插件打成可以交给别人的包。" />
     <link rel="stylesheet" href="../../../assets/vendor/prism/themes/prism-okaidia.css" />
     <link rel="stylesheet" href="../../../assets/css/main.css" />
     <link rel="stylesheet" href="../../../assets/css/dsh-plugin.css" />
-  </head>
-  <body data-course="dsh-plugin" data-chapter="08" class="dsh-course-page dsh-chapter-page">
+  <link rel="stylesheet" href="../../../assets/css/home.css">
+</head>
+  <body data-course="dsh-plugin" data-chapter="08" class="academic dsh-course-page dsh-chapter-page">
     <header class="topbar">
-      <a class="brand" href="../../../index.html"><span class="brand-mark">插</span><span>DSH 插件开发</span></a>
-      <div class="topbar-actions"><a class="platform-link" href="../../../index.html">课程平台</a><button class="chapter-switch" type="button" data-chapter-menu aria-haspopup="menu" aria-expanded="false">Chapter 8 · 调试与分发</button><button class="icon-button" data-theme-toggle aria-label="切换深色模式">◐</button></div>
-    </header>
+  <a class="brand" href="../index.html">DSH 插件开发</a>
+  <div class="topbar-actions"><a class="platform-link" href="../../../index.html">课程目录</a><button class="chapter-switch" type="button" data-chapter-menu aria-expanded="false">章节导航</button><button class="icon-button" data-theme-toggle aria-label="切换深色模式">◐</button></div>
+</header>
 
     <main class="chapter-layout dsh-layout">
       <nav class="chapter-nav" aria-label="本页内容"><p>本章内容</p><a href="#s1">要解决的问题</a>
         <a href="#s2">核心概念</a>
         <a href="#s3">操作与预期结果</a>
         <a href="#s4">练习</a>
-        <a href="#takeaway">带走句</a></nav>
+        <a href="#takeaway">小结</a></nav>
       <article class="chapter dsh-chapter">
         <header class="chapter-header">
-          <p class="eyebrow">CHAPTER 08 · DEBUG / PACK / SHIP</p>
-          <p class="page-number">08</p>
-          <h1>调试、打包<br /><em>与分发</em></h1>
+          <p class="eyebrow">第 8 章</p>
+          <h1>插件调试、打包与分发</h1>
           <p class="lead">把七环节图展开成排障流程，再把插件打成可以交给别人的包。</p>
           <aside class="dsh-note"><p>本章把第 2 章引入的七环节图展开成<strong>完整排障流程</strong>，并走通它的最后一块：<strong>第 1 格，安装</strong>。学完本章，你的插件就能交到别人手上。</p></aside>
           <div class="dsh-stage-map" aria-label="本章对应的七环节"><span class="dsh-stage-label">七环节</span><div class="dsh-stage-track"><span class="dsh-stage active"><b>1</b>安装</span><span class="dsh-stage active"><b>2</b>加载</span><span class="dsh-stage"><b>3</b>初始化</span><span class="dsh-stage"><b>4</b>注册</span><span class="dsh-stage"><b>5</b>触发</span><span class="dsh-stage"><b>6</b>执行</span><span class="dsh-stage"><b>7</b>展示</span></div></div>
@@ -58,12 +58,12 @@ pnpm dsh --profile lesson-tarball</code></pre></div><p><strong>4. TypeScript 插
 
         <section id="s4"><p class="section-kicker">第 4 节</p><h2>练习</h2><p>把最小插件改成"启动信息插件"，输出版本号从 <code class="inline-code">package.json</code> 读取（不要在入口里硬编码会漂移的版本号）。完成：本地目录安装 → 打包并检查内容 → 压缩包安装验证 → 卸载验证 → 编写简短说明（安装命令、适用版本、日志位置，以及<strong>卸载后保留什么</strong>）。</p><p>说明要让别人照做时能判断每步是否成功：安装后日志出现，卸载后日志消失。</p></section>
 
-        <section class="page-summary dsh-summary" id="takeaway"><p class="section-kicker">本章带走句</p><blockquote><p>排错就是给七环节图找证据——从最早一个没有证据的环节查起；交付验证以压缩包为准，因为本地目录跑通≠交付物跑通。</p></blockquote></section>
+        <section class="page-summary dsh-summary" id="takeaway"><p class="section-kicker">本章小结</p><blockquote><p>排错就是给七环节图找证据——从最早一个没有证据的环节查起；交付验证以压缩包为准，因为本地目录跑通≠交付物跑通。</p></blockquote></section>
 
-        <footer class="chapter-footer"><a href="chapter-07.html">← 真实案例</a><a class="next-question" href="chapter-09.html">综合项目 →</a></footer>
+        <footer class="chapter-footer"><a href="chapter-07.html">← 声音通知插件源码分析</a><a class="next-question" href="chapter-09.html">综合项目：工具调用计数器 →</a></footer>
       </article>
     </main>
-    <footer>DSH 插件开发 · 从看懂一个插件到交付一个插件</footer>
+    <footer class="colophon"><a href="../index.html">DSH 插件开发 · 课程大纲</a><a href="../../../index.html">课程目录</a></footer>
     <script src="../../../assets/vendor/prism/prism.js"></script>
     <script src="../../../assets/vendor/prism/components/prism-typescript.min.js"></script>
     <script src="../../../assets/vendor/prism/components/prism-bash.min.js"></script>

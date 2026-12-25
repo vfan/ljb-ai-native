@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 9 章　Skill 与外部 API 集成 · 全栈 Agent 开发实践</title>
+<link rel="stylesheet" href="../../../assets/vendor/prism/themes/prism-okaidia.css">
+<link rel="stylesheet" href="../../../assets/css/main.css"><link rel="stylesheet" href="../../../assets/css/agent-course.css">
+<link rel="stylesheet" href="../../../assets/css/home.css">
+</head><body class="academic agent-chapter-page fieldbook" data-course="agent" data-chapter="09">
+<header class="topbar">
+  <a class="brand" href="../index.html">全栈 Agent 开发实践</a>
+  <div class="topbar-actions"><a class="platform-link" href="../../../index.html">课程目录</a><button class="chapter-switch" type="button" data-chapter-menu aria-expanded="false">章节导航</button><button class="icon-button" data-theme-toggle aria-label="切换深色模式">◐</button></div>
+</header>
+<main class="chapter-layout">
+<nav class="chapter-nav" aria-label="本章目录"><p>本章内容</p>
+  <a href="#s1">为什么需要 Skill</a>
+  <a href="#s2">金山文档与 CLI</a>
+  <a href="#s3">用 curl 调用 HTTP API</a>
+  <a href="#s4">Token 与访问权限</a>
+  <a href="#s5">编写成绩查询 Skill</a>
+  <a href="#s6">两种调用方式对比</a>
+</nav>
+<article class="chapter agent-chapter">
+<header class="chapter-header">
+  <p class="eyebrow">第 9 章</p>
+  <h1>Skill 与外部 API 集成</h1>
+  <h2>老师在别的 Agent 里，怎么查我们系统里的成绩？</h2>
+  <p class="lead">老师正在用自己的 Agent 写期末评语，想让它“查一下张三这学期的成绩，找出分数最低的课程”。老师不想切换到教务系统，逐行复制成绩，再粘贴回对话框。</p>
+  <p>假设学校只有一套用了多年的成绩系统，能登录、查学生、查成绩，但没有任何 AI 功能。为了让老师这样使用它，我们需要先给系统加一个聊天窗口、接一个大模型吗？</p>
+  <p><strong>不一定。理解老师的问题、组织回答，可以交给外部 Agent。成绩系统继续负责查数据和管理权限。</strong>如果它已经有可供外部调用的受保护接口，最简单的接入方式之一，就是把查询方法写成一份 Skill。</p>
+</header>
+<section id="s1">
+  <p class="section-kicker">01 / 为什么需要 Skill</p>
+  <h2>有了查询接口，Agent 还缺什么？</h2>
+  <p>成绩系统有一个 HTTP API，也就是供其他程序通过网络调用的接口。假设它接受这样的请求：</p>
+  <div class="code-block"><div class="code-header"><span>成绩查询接口 · 示例</span></div><pre><code class="language-http">GET /api/grades?student_id=1001</code></pre></div>
+  <p>接口需要的是学生 ID，老师说的却是“张三”。<strong>1001 从哪来？如果有两位张三，应该查谁？</strong>单看这条接口，Agent 并不知道学校的业务规则。</p>
+  <p><strong>Skill 是写给 Agent 的一套任务说明</strong>，通常以 <code class="inline-code">SKILL.md</code> 为入口，还可以附带脚本、示例和参考资料。它告诉 Agent 什么时候用这项能力、按什么顺序操作、遇到什么情况应该停下来。</p>
+  <table class="comparison">
+    <thead><tr><th scope="col">老师的说法</th><th scope="col">成绩查询 Skill 要说明的做法</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">“张三”</th><td>先按姓名找学生。如果重名，询问学号；确认唯一对象后，取系统返回的内部 ID。</td></tr>
+      <tr><th scope="row">“这学期”</th><td>确定系统使用的学期编号。不确定时先问老师，不要默认查询全部学期。</td></tr>
+      <tr><th scope="row">“最低的课程”</th><td>取齐该学期的成绩再比较。并列最低时全部列出；没有记录时，不能把它当成零分。</td></tr>
+    </tbody>
+  </table>
+  <p>这些规则写一次，支持该 Skill 的 Agent 就能反复使用。老师每次只需说出任务，不必再解释接口、参数和查询顺序。</p>
+</section>
+<section id="s2">
+  <p class="section-kicker">02 / 金山文档与 CLI</p>
+  <h2>金山文档如何与外部 Agent 打通？</h2>
+  <p>把“查询成绩”换成“读取项目周报，整理本周待办”。第一次接入金山文档时，可以看到这样的指令：</p>
+  <blockquote class="diagnosis-callout" style="margin-inline:0">
+    <p><code>https://wpsai.wpscdn.cn/skillhub/pro/v2.10.5/kdocs.zip</code><br>下载 zip 包并 unzip 解压，帮我安装这个 skill，然后运行 <code>kdocs-cli auth login</code> 完成认证。</p>
+  </blockquote>
+  <p>前半句在安装使用说明，后半句在运行一个程序。<strong>CLI（Command Line Interface，命令行接口）</strong>让人或 Agent 通过输入命令来操作程序，而不用在图形界面中逐个点击按钮。</p>
+  <div class="code-block"><div class="code-header"><span>从上面的指令中取出命令</span></div><pre><code class="language-bash">kdocs-cli auth login</code></pre></div>
+  <p>这里的 <code class="inline-code">kdocs-cli</code> 是程序名，<code class="inline-code">auth login</code> 表示发起登录。它解决的是“用哪个账号访问”，并没有读取任何一份周报。</p>
+  <p>很多 Skill 都采用这种分工：<strong>Skill 说明该运行什么命令，Agent 根据任务选择命令，CLI 负责执行。</strong>用户只有查看权限时，即使 Agent 知道怎样修改文档，服务端也应拒绝写入。</p>
+</section>
+<section id="s3">
+  <p class="section-kicker">03 / 用 curl 调用 HTTP API</p>
+  <h2>成绩系统没有专用 CLI，怎么办？</h2>
+  <p>不必先开发一个 <code class="inline-code">grades-cli</code>。只要成绩系统已经提供 HTTP API，Agent 的运行环境能访问这个地址，也允许运行命令，就可以使用现成的命令行工具 <code class="inline-code">curl</code>。</p>
+  <div class="code-block"><div class="code-header"><span>本地学业助手 · 暂不带凭证</span><button class="copy-code" type="button">复制</button></div><pre><code class="language-bash">curl -i 'http://localhost:8080/api/grades?student_id=1001'</code></pre></div>
+  <p>终端里输入的是一条 <strong>CLI 命令</strong>。执行后，curl 向成绩系统发送一条 <strong>HTTP 请求</strong>。HTTP 是通信协议，CLI 是操作程序的方式。第 7 章的浏览器和这里的 curl，都可以向同一个接口发请求。</p>
+  <table class="comparison">
+    <thead><tr><th scope="col">接入方式</th><th scope="col">Agent 怎样执行</th><th scope="col">系统需要提供什么</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">专用 CLI</th><td>按 Skill 说明运行工具提供的命令。</td><td>可安装的程序、命令说明和授权方式。</td></tr>
+      <tr><th scope="row">通用工具 curl</th><td>按 Skill 说明填写地址、请求头和参数。</td><td>可访问的 HTTP API 和授权方式，无需专门开发 CLI。</td></tr>
+    </tbody>
+  </table>
+  <p>如果老系统只有内部函数，没有可供外部使用的接口，就先把必要的查询能力封装成受保护的接口。单独写一份 Skill 并不能让外部 Agent 调用内部函数。</p>
+  <p>启动本地学业助手后，运行上面那条命令，预期会收到 <code class="inline-code">401</code>。地址和参数都没错，为什么还查不到？因为系统还不知道请求代表谁。</p>
+</section>
+<section id="s4">
+  <p class="section-kicker">04 / Token 与访问权限</p>
+  <h2>同一个请求，加上访问凭证</h2>
+  <p>浏览器登录后，通常会自动带上登录 Cookie。外部 Agent 使用 curl 发出的请求并不会自动继承老师的浏览器登录状态。这里采用一种简单的办法：<strong>老师为这项任务创建一枚只读 Token，每次查询时由请求工具带上它。</strong></p>
+  <p>这里的 Token 是<strong>访问令牌</strong>，是系统签发的一串凭证，和计算模型输入输出长度的 Token 不是一回事。服务端验证它是否有效、对应哪个账号，以及允许执行哪些操作。</p>
+  <ol>
+    <li>在学业助手中登录，打开「访问令牌」→「新建令牌」，选择只读权限和合适的有效期。</li>
+    <li>在受信任的本地运行环境中，把令牌配置为环境变量 <code class="inline-code">EINO_OA_API_TOKEN</code>。不要把真实令牌写进 Skill、聊天记录或代码仓库。</li>
+    <li>用同一地址再查一次。下面的 1001 是示例内部 ID，实际运行时换成已确认的测试学生 ID。</li>
+  </ol>
+  <div class="code-block"><div class="code-header"><span>本地学业助手 · 带只读令牌</span><button class="copy-code" type="button">复制</button></div><pre><code class="language-bash">curl -i -H "Authorization: Bearer $EINO_OA_API_TOKEN" \
+  'http://localhost:8080/api/grades?student_id=1001'</code></pre></div>
+  <p>与上一节相比，只多了 <code class="inline-code">-H</code> 指定的请求头。<code class="inline-code">Authorization</code> 是请求头名称，<code class="inline-code">Bearer</code> 表示使用后面的令牌作为凭证。真实服务应通过 HTTPS 传输令牌。</p>
+  <table class="comparison">
+    <thead><tr><th scope="col">请求条件</th><th scope="col">预期结果</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">未带令牌，或令牌已过期、已撤销</th><td>401：没有有效的身份凭证。</td></tr>
+      <tr><th scope="row">有效的只读令牌查询成绩</th><td>200：正常返回查询结果。即使没有成绩记录，也可能返回空列表。</td></tr>
+      <tr><th scope="row">只读令牌请求修改成绩</th><td>403：身份有效，但没有写入权限。</td></tr>
+    </tbody>
+  </table>
+  <p><strong>能查成绩，是否就能查全校所有人的成绩？</strong>这是另一层权限。项目的<a href="../../../examples/eino-oa/backend/internal/auth/middleware.go">鉴权中间件</a>检查凭证和读写权限。如果学校规定教师只能查自己班级，还要在业务查询时限制可见学生范围。只在 Skill 里写一句“不要查其他班”并不能落实这条规则。</p>
+</section>
+<section id="s5">
+  <p class="section-kicker">05 / 编写成绩查询 Skill</p>
+  <h2>把刚才手动完成的查询，交给 Agent</h2>
+  <p>现在回到开头那句“查一下张三这学期的成绩，找出分数最低的课程”。我们已经知道如何调用接口，接下来把操作顺序和判断条件写进 Skill。下面是根据项目的<a href="../../../examples/eino-oa/skills/grade-analysis/SKILL.md">成绩分析 Skill</a>整理的只读示例。</p>
+  <div class="code-block"><div class="code-header"><span>SKILL.md · 任务说明节选</span><button class="copy-code" type="button">复制</button></div><pre><code class="language-none">用途：查询指定学生某学期的成绩，列出最低分课程。只读，不修改成绩。
+
+1. 用 GET /students?name=张三 查询学生。重名时请老师补充学号；
+   没有匹配记录时停止。不要把学号当作内部 ID。
+2. 确认学期编号。只有 STUDENT_ID 和 SEMESTER 都有值时才继续。
+3. 用运行环境中配置的只读令牌调用成绩接口：
+
+   curl -i -sS -G "$EINO_OA_BASE_URL/grades" \
+     -H "Authorization: Bearer $EINO_OA_API_TOKEN" \
+     --data-urlencode "student_id=$STUDENT_ID" \
+     --data-urlencode "semester=$SEMESTER"
+
+4. 如有分页，继续获取其余页。列出最低分课程及分数，并列时全部列出。
+5. 没有成绩就说明没有记录。收到 401 提示重新认证，收到 403 停止操作。</code></pre></div>
+  <p>在本地示例中，<code class="inline-code">EINO_OA_BASE_URL</code> 是 <code class="inline-code">http://localhost:8080/api</code>。假设查到的完整成绩只有数学 88 分、数据结构 72 分，Agent 就能回答：“张三本学期分数最低的课程是数据结构，72 分。”</p>
+  <p>整个过程中，教务系统没有新增模型，也没有新增聊天页面。<strong>系统提供查询接口，Skill 说明查询方法，Agent 借助工具发送请求，服务端根据凭证决定是否放行。</strong></p>
+</section>
+<section id="s6">
+  <p class="section-kicker">06 / 两种调用方式对比</p>
+  <h2>在学业助手的会话里查成绩，和在外部 Agent 里查，有什么区别？</h2>
+  <p>老师在两个对话框里输入同一句话：“查一下张三这学期的成绩，找出分数最低的课程。”两边都答“数据结构，72 分”。如果查看教务系统收到的请求，会看到什么？</p>
+  <table class="comparison">
+    <thead><tr><th scope="col">对比项</th><th scope="col">学业助手内置会话</th><th scope="col">外部 Agent 通过 Skill 查询</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">谁负责推理？</th><td>学业助手调用的模型理解老师的问题，决定先查谁、再查什么，并组织回答。</td><td>外部 Agent 调用的模型根据老师的问题和 Skill 说明决定步骤，拿到成绩后组织回答。</td></tr>
+      <tr><th scope="row">系统收到什么？</th><td>浏览器向 <code>POST /api/sessions/:id/chat</code> 发送老师的原话。</td><td>外部 Agent 分别向 <code>GET /api/students</code> 和 <code>GET /api/grades</code> 发送带有姓名、学生 ID、学期等参数的请求。</td></tr>
+      <tr><th scope="row">如何调用业务功能？</th><td>服务端的 Eino Agent 调用 <code>query_student</code> 和 <code>query_grades</code>，由 Go 工具在进程内调用业务服务。</td><td>外部 Agent 按 Skill 说明运行 <code>curl</code>，携带 Token，通过 HTTP API 跨进程访问业务服务。</td></tr>
+    </tbody>
+  </table>
+  <p><strong>判断推理发生在哪一端，就看谁把“查张三的成绩”拆成了“先找学生，再用 ID 查成绩”这两步。</strong>在本章的外部接入方式中，教务系统只需处理具体的业务请求，不必再调用模型理解老师的原话。</p>
+  <p>把“查成绩”换成“把 72 分改成 82 分”，两条路径仍有一个共同点：无论谁负责推理，是否允许修改都要由教务系统核验。下一章讨论如何确认老师批准的正是这笔修改。</p>
+</section>
+<footer class="chapter-footer"><a href="chapter-08-acceptance.html">← Agent 测试与评估</a><a class="next-question" href="chapter-10-approval.html">人工确认与任务恢复 →</a></footer></article></main>
+<footer class="colophon"><a href="../index.html">全栈 Agent 开发实践 · 课程大纲</a><a href="../../../index.html">课程目录</a></footer>
+<script src="../../../assets/vendor/prism/prism.js"></script><script src="../../../assets/vendor/prism/components/prism-bash.min.js"></script><script src="../../../assets/vendor/prism/components/prism-http.min.js"></script>
+<script src="../../../assets/js/common.js"></script>
+</body></html>

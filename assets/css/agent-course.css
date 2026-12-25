@@ -1,0 +1,50 @@
+.fieldbook :focus-visible { outline:3px solid var(--accent); outline-offset:4px }
+.fieldbook .launch-main > section:not(.launch-hero) { padding:44px 0 8px; scroll-margin-top:72px }
+.fieldbook .launch-main h2 { margin:0 0 14px; line-height:1.3; font-size:clamp(22px,3vw,32px) }
+.fieldbook .launch-main .system-brief h2 { margin-top:20px }
+.fieldbook .hero-actions { margin-top:26px }
+.fieldbook .routes { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px }
+.fieldbook .routes div,.fieldbook details,.fieldbook .experiment { padding:22px; background:var(--surface); border:1px solid var(--line); border-radius:12px }
+.fieldbook .routes p,.fieldbook .track small { color:var(--muted) }
+.fieldbook .routes a,.fieldbook .chapter p a { text-decoration:underline; text-underline-offset:4px; color:var(--accent) }
+.fieldbook .track a { border-top:1px solid var(--line); display:grid; grid-template-columns:52px 1fr auto; gap:16px; align-items:center; padding:17px 10px }
+.fieldbook .track a:hover { background:var(--accent-weak) }
+.fieldbook .track b { font:700 22px monospace; color:var(--accent) }
+.fieldbook .track i { font:600 13px monospace; color:var(--accent) }
+.fieldbook .track strong,.fieldbook .track small { display:block }
+.fieldbook .track strong { font-size:19px }
+.fieldbook .chapter { min-width:0; overflow-wrap:anywhere }
+.fieldbook .chapter h1 em { display:block }
+.fieldbook .chapter section { scroll-margin-top:90px }
+.fieldbook .chapter p.section-kicker,.fieldbook .chapter .eyebrow,.fieldbook .experiment small { color:var(--accent); letter-spacing:1px; font-weight:700 }
+.fieldbook .target { display:inline-block; padding:7px 14px; border-radius:6px; background:var(--accent-weak); font-weight:650; font-size:14px }
+.fieldbook .chapter p:not(.section-kicker,.lead,.eyebrow),.fieldbook .experiment li { color:var(--ink); line-height:1.85 }
+.fieldbook .experiment { margin:24px 0; border-top:3px solid var(--accent) }
+.fieldbook .experiment h3 { margin:8px 0 14px; font-size:20px }
+.fieldbook .experiment button,.fieldbook select { border:1px solid var(--line); padding:8px 14px; background:var(--surface); border-radius:7px; color:var(--ink); margin:3px 6px 3px 0; font:inherit }
+.fieldbook .experiment button[aria-pressed=true],.fieldbook [data-trace] button:first-of-type,.fieldbook .primary,.fieldbook .brand-mark { background:#116448; color:#fff }
+.fieldbook button:disabled { opacity:.55; cursor:default }
+.fieldbook output { display:block; margin-top:16px; white-space:pre-wrap; padding:18px; background:var(--accent-weak); border-radius:8px; min-height:94px }
+.fieldbook summary { cursor:pointer; color:var(--accent); font-weight:700 }
+.fieldbook details p { margin-bottom:0 }
+.fieldbook .code-header { gap:10px; align-items:center; overflow-wrap:anywhere }
+.fieldbook .copy-code { flex:none }
+.fieldbook .lab-output-figure { margin:18px 0 22px; }
+.fieldbook .lab-output-figure img { display:block; width:100%; height:auto; border:1px solid var(--line); border-radius:4px; }
+.fieldbook .lab-output-figure figcaption { margin-top:10px; color:var(--muted); font-size:13px; line-height:1.65; }
+.fieldbook .chapter .comparison { margin:18px 0 }
+.fieldbook .chapter .comparison th,.fieldbook .chapter .comparison td { white-space:normal; overflow-wrap:anywhere }
+.fieldbook .chapter-footer .next-question { display:block }
+.fieldbook .chapter-dropdown { max-height:min(72vh,680px); overflow:auto }
+@media(max-width:760px){
+  .fieldbook .routes { grid-template-columns:1fr }
+  .fieldbook .track a { grid-template-columns:30px minmax(0,1fr); gap:8px }
+  .fieldbook .track i { grid-column:2 }
+  .fieldbook .experiment,.fieldbook details { padding:15px }
+  .fieldbook .comparison th,.fieldbook .comparison td { padding:8px }
+  .fieldbook .chapter h1 { font-size:29px }
+  .fieldbook .chapter h2 { font-size:22px }
+  .fieldbook .topbar-actions { gap:6px }
+  .fieldbook .chapter-switch { max-width:32vw }
+}
+@media(prefers-reduced-motion:reduce){html:has(.fieldbook){scroll-behavior:auto}.fieldbook *{animation:none!important;transition:none!important}}

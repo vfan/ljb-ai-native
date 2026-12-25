@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 5 章　Chain、Graph 与 Workflow · 全栈 Agent 开发实践</title>
+<link rel="stylesheet" href="../../../assets/vendor/prism/themes/prism-okaidia.css">
+<link rel="stylesheet" href="../../../assets/css/main.css"><link rel="stylesheet" href="../../../assets/css/agent-course.css">
+<link rel="stylesheet" href="../../../assets/css/home.css">
+</head><body class="academic agent-chapter-page fieldbook" data-course="agent" data-chapter="05">
+<header class="topbar">
+  <a class="brand" href="../index.html">全栈 Agent 开发实践</a>
+  <div class="topbar-actions"><a class="platform-link" href="../../../index.html">课程目录</a><button class="chapter-switch" type="button" data-chapter-menu aria-expanded="false">章节导航</button><button class="icon-button" data-theme-toggle aria-label="切换深色模式">◐</button></div>
+</header>
+<main class="chapter-layout"><nav class="chapter-nav" aria-label="本章目录"><p>本章内容</p><a href="#s1">职责划分</a>
+<a href="#s2">Chain 顺序执行</a>
+<a href="#s3">Graph 分支与循环</a>
+<a href="#s4">Workflow 数据依赖</a>
+<a href="#s5">编排选型</a>
+</nav>
+<article class="chapter agent-chapter"><header class="chapter-header">
+<p class="eyebrow">第 5 章</p>
+<h1>Chain、Graph 与 Workflow</h1>
+<p class="lead">上一章由模型根据工具结果选择下一步。生成学业报告时，哪些步骤应由程序预先规定？</p><div class="target">本章任务　·　根据步骤顺序、分支与数据依赖选择编排方式</div></header>
+<section id="s1"><p class="section-kicker">01 / 职责划分</p><h2>Agent 选择任务，程序执行固定步骤</h2>
+<p>“查张三的成绩”和“生成张三的学业报告”可以由 Agent 选择不同的工具。进入报告工具之后，不必让模型重新选择计算方法。</p><p>项目的 <code class="inline-code">student_report</code> 接收学生 ID。Report Service 先准备学生、成绩和 GPA；报告 Chain 只把已准备的数据变成报告。入口由 Agent 选择，算 GPA 的规则不由模型决定。</p>
+<div class="code-block"><div class="code-header"><span>eino-oa/backend/internal/report/report_service.go · L31–48</span><button class="copy-code" type="button">复制</button></div><pre><code class="language-go">func (s *Service) Generate(ctx context.Context, studentID uint) (*Result, error) {
+	student, err := s.studentSvc.GetByID(studentID)
+	if err != nil {
+		return nil, fmt.Errorf("查询学生失败: %w", err)
+	}
+
+	grades, err := s.gradeSvc.List(repository.GradeQuery{
+		StudentID: studentID,
+		PageSize:  100,
+	})
+	if err != nil {
+		return nil, fmt.Errorf("查询成绩失败: %w", err)
+	}
+
+	gpa, err := s.gradeSvc.CalculateGPA(studentID)
+	if err != nil {
+		return nil, fmt.Errorf("计算 GPA 失败: %w", err)
+	}</code></pre></div>
+<p>普通 Go 函数足以表达短而稳定的查询和计算。引入框架要能说出额外收益：组件类型衔接、复用、执行观察或更清楚的依赖关系。</p>
+</section>
+<section id="s2"><p class="section-kicker">02 / Chain 顺序执行</p><h2>数据准备好后，如何生成报告？</h2>
+<p>上一节的 Service 已经查到了学生信息、成绩，并计算出 GPA。接下来不需要模型再决定查什么，只需按固定顺序完成三件事：<strong>把资料填进提示词、让模型写报告、把回复解析成程序能使用的结果。</strong></p>
+<p>这三个步骤必须前后衔接：没有提示词就不能发出模型请求，没有模型回复就不能解析报告。<strong>Chain 就是把这些顺序固定的步骤连接起来，让前一步的输出成为后一步的输入。</strong></p>
+<div class="course-diagram"><pre class="mermaid">flowchart TB
+    D[已查好的学生信息、成绩和 GPA] --&gt; P[第一步：填充提示词模板]
+    P --&gt; M[第二步：调用模型生成报告]
+    M --&gt; J[第三步：解析回复中的 JSON]
+    J --&gt; R[Go 的 Result 结构体]</pre></div>
+<h3>每一步接收什么，交出什么？</h3>
+<table class="comparison">
+  <thead><tr><th scope="col">步骤</th><th scope="col">输入</th><th scope="col">输出</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">填模板</th><td>学生信息、数学 88 分、数据结构 72 分和已计算的 GPA</td><td>包含任务要求、成绩资料和 JSON 格式约定的消息</td></tr>
+    <tr><th scope="row">调用模型</th><td>上一行生成的消息</td><td>一条模型回复，其正文是报告 JSON 文本</td></tr>
+    <tr><th scope="row">解析结果</th><td>上一行的回复</td><td>Go 的 <code class="inline-code">Result</code>，程序可以读取其中的总结、薄弱课程和建议</td></tr>
+  </tbody>
+</table>
+<p>第 3 章已经介绍了提示词模板和 <code class="inline-code">Result</code>。这里没有增加新的报告规则，只是把此前分开讲的步骤连接成一个可调用的流程。</p>
+<div class="code-block"><div class="code-header"><span>报告 Chain · 项目代码节选与步骤注释</span><button class="copy-code" type="button">复制</button></div><pre><code class="language-go">chain := compose.NewChain[map[string]any, Result]().
+    AppendChatTemplate(NewPrompt()).                  // 第一步：资料 → 消息
+    AppendChatModel(chatModel).                       // 第二步：消息 → 模型回复
+    AppendLambda(compose.InvokableLambda(parseResult)) // 第三步：模型回复 → Result</code></pre></div>
+<p><code class="inline-code">NewChain[map[string]any, Result]</code> 声明整条流程接收一组资料，最终返回 <code class="inline-code">Result</code>；三个 <code class="inline-code">Append</code> 按书写顺序加入步骤。<code class="inline-code">AppendLambda</code> 只是把普通 Go 函数 <code class="inline-code">parseResult</code> 接到最后，并不是再调用一次模型。</p>
+<p>项目随后用 <code class="inline-code">Compile</code> 组装出可调用的流程；只有调用它的 <code class="inline-code">Invoke</code> 时，才会传入本次资料并执行这些步骤。<strong>固定的是步骤顺序，不是模型的每一句输出。</strong>解析成功也不等于内容正确，报告中的课程、分数和建议仍需核对。</p>
+<p>这个例子只有一条顺序路径，所以用 Chain 就够了。下一节再讨论：如果需要根据条件选择路径，或者失败后回到前一步，流程应该怎样表达。</p>
+</section>
+<section id="s3"><p class="section-kicker">03 / Graph 分支与循环</p><h2>什么时候需要选择路径或返回上一步？</h2>
+<p>用户可能只想看成绩，也可能需要完整的学业报告。两种请求都要先确认学生身份，但只查分数时，没有必要调用模型撰写报告。</p>
+<div class="course-diagram"><pre class="mermaid">flowchart LR
+    A[确认学生与访问权限] --&gt; B{需要什么结果？}
+    B --&gt;|查分数| C[查询成绩]
+    B --&gt;|综合报告| D[调用学生报告工具]
+    C --&gt; E[返回成绩明细]
+    D --&gt; F[返回学业报告]</pre></div>
+<p>Graph 用节点表示处理步骤，用边表示执行顺序。这里的分支决定走哪条路径。如果模型回复无法解析，还可以从检查节点回到生成节点，限制总尝试次数，防止无限循环。</p><div class="course-diagram"><pre class="mermaid">flowchart LR
+    G[生成报告] --&gt; V{检查格式}
+    V --&gt;|合格| O[输出报告]
+    V --&gt;|不合格且未超过次数| G
+    V --&gt;|达到次数上限| E[返回失败]</pre></div><p>这条回边表达了循环。走哪条路线可以由代码规则判断，也可以由模型输出决定；使用 Graph 本身不意味着必须使用 Agent。</p>
+<p>这里的分支图是设计示例。网络临时故障可限次重试；没有访问权限不能靠重试解决。若只是固定两个分支，一个 if 也能表达。</p>
+</section>
+<section id="s4"><p class="section-kicker">04 / Workflow 数据依赖</p><h2>哪些查询可以同时做？</h2>
+<p>生成报告需要学生基本信息和成绩。两项查询都需要学生编号，但彼此不依赖，因此可以并行；两份结果都准备好后，再交给报告生成步骤。</p><div class="course-diagram"><pre class="mermaid">flowchart LR
+    I[输入 StudentID] --&gt; S[查询学生信息]
+    I --&gt; G[查询成绩]
+    S --&gt;|Student 字段| R[生成报告]
+    G --&gt;|Grades 字段| R</pre></div><p>把报告输入想成一张待填写的表：<code class="inline-code">Student</code> 填学生信息查询结果，<code class="inline-code">Grades</code> 填成绩查询结果。Workflow 的<strong>字段映射</strong>就是明确“哪份结果填到哪里”。</p><div class="code-block"><div class="code-header"><span>eino-oa/backend/cmd/lesson-model/workflow_test.go · L36–54</span><button class="copy-code" type="button">复制</button></div><pre><code class="language-go">w := compose.NewWorkflow[request, string]()
+	w.AddLambdaNode("student", loadStudent).AddInput(compose.START, compose.FromField("StudentID"))
+	w.AddLambdaNode("grades", loadGrades).AddInput(compose.START, compose.FromField("StudentID"))
+	w.AddLambdaNode("report", summarize).
+		AddInput("student", compose.ToField("Student")).
+		AddInput("grades", compose.ToField("Grades"))
+	w.End().AddInput("report")
+	ctx := context.Background()
+	flow, err := w.Compile(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := flow.Invoke(ctx, request{1001})
+	if err != nil || got != "张三：平均分 80.0" {
+		t.Fatalf("got %q, %v", got, err)
+	}
+	if _, err := flow.Invoke(ctx, request{999}); err == nil {
+		t.Fatal("缺少学生不能出报告")
+	}</code></pre></div><div class="code-block"><div class="code-header"><span>从仓库根目录运行</span><button class="copy-code" type="button">复制</button></div><pre><code class="language-bash">cd examples/eino-oa/backend
+go test -count=1 -v ./cmd/lesson-model -run TestReportWorkflow</code></pre></div><p><code class="inline-code">FromField</code> 取出输入的学生 ID，<code class="inline-code">ToField</code> 把两路结果分别填到 Student 与 Grades。这个测试使用真实的 Eino Workflow 和固定数据，不调用模型。1001 应得到平均分 80.0，999 应返回错误。项目原有的报告 Service 仍按顺序取数。</p><h3>哪一步必须等待？</h3>
+<table class="comparison">
+  <thead><tr><th scope="col">场景</th><th scope="col">可以同时做什么？</th><th scope="col">哪一步必须等待？</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">已有授权 ID</th><td>目标已唯一确定，且两项查询均已通过授权检查，可以并行读取学生信息和成绩。</td><td>报告生成必须等两项查询都成功，再汇总资料。</td></tr>
+    <tr><th scope="row">只有姓名</th><td>先按姓名查询学生；如果有重名，先请用户补充学号。</td><td>成绩查询必须等目标学生唯一确定并通过授权检查，不能随意选择一位同名学生。</td></tr>
+    <tr><th scope="row">成绩读取失败</th><td>学生信息可能已经读取成功，但仍缺少生成报告所需的成绩。</td><td>停止正常的报告生成，返回失败说明或执行受限重试；不能把缺失成绩当作 0 分。</td></tr>
+  </tbody>
+</table>
+<h3>用普通 Go 表达相同的等待关系</h3>
+<p>如果报告还需说明学生是否符合奖学金申请条件，已授权的成绩和指定年份的申请规则可以分别读取。下面的独立实验用两个 goroutine 取数，<code>render</code> 要等两个 channel 都返回才能判断。</p><div class="code-block"><div class="code-header"><span>agent-labs/policy/main.go · L42–48</span><button class="copy-code" type="button">复制</button></div><pre><code class="language-go">func answer(year int) string {
+	scores := make(chan *grades, 1)
+	rules := make(chan *rule, 1)
+	go func() { scores &lt;- loadGrades("1001") }()
+	go func() { rules &lt;- retrieveRule(year, "student", "奖学金") }()
+	return render(year, &lt;-scores, &lt;-rules)
+}</code></pre></div>
+<div class="code-block"><div class="code-header"><span>从仓库根目录运行</span><button class="copy-code" type="button">复制</button></div><pre><code class="language-bash">cd examples/agent-labs
+go run ./policy 2026</code></pre></div>
+<p>实验使用虚构规则与固定模板，不调用模型。它和 Workflow 都能表达“两路输入汇合”，区别在于这里由程序员直接管理并发与等待，Workflow 则用字段映射声明依赖。</p>
+</section>
+<section id="s5"><p class="section-kicker">05 / 编排选型</p><h2>同一个学业助手里，五种方式各用在哪里？</h2>
+<table class="comparison">
+  <thead>
+    <tr><th scope="col">方式</th><th scope="col">适用条件</th><th scope="col">学业助手示例</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">普通 Go 函数</th><td>规则明确，直接计算即可</td><td>计算课程平均分</td></tr>
+    <tr><th scope="row">Chain</th><td>前一步输出就是下一步输入</td><td>填充模板、调用模型、解析报告</td></tr>
+    <tr><th scope="row">Graph</th><td>有明确分支或需要有限次回到前一步</td><td>报告格式不合格时限次重试</td></tr>
+    <tr><th scope="row">Workflow</th><td>多个步骤按依赖汇合，需要明确字段来源</td><td>同时获取学生和成绩，再汇总为报告</td></tr>
+    <tr><th scope="row">ReAct Agent</th><td>事先无法确定要调用哪些工具</td><td>根据用户请求和查询结果决定继续查、追问或结束</td></tr>
+  </tbody>
+</table><p>这些方式可以组合。比如 Agent 选择 <code>student_report</code>，工具内部用普通函数计算 GPA，再用 Chain 生成报告。若只需算平均分，直接用 Go 函数就足够。</p>
+</section>
+<footer class="chapter-footer"><a href="chapter-04-tool-agent.html">← Tool Calling 与 ReAct Agent</a><a class="next-question" href="chapter-06-context.html">会话与上下文管理 →</a></footer></article></main>
+<footer class="colophon"><a href="../index.html">全栈 Agent 开发实践 · 课程大纲</a><a href="../../../index.html">课程目录</a></footer>
+<script src="../../../assets/vendor/mermaid/mermaid.min.js"></script><script src="../../../assets/js/diagrams.js"></script><script src="../../../assets/vendor/prism/prism.js"></script><script src="../../../assets/vendor/prism/components/prism-go.min.js"></script><script src="../../../assets/vendor/prism/components/prism-json.min.js"></script><script src="../../../assets/vendor/prism/components/prism-bash.min.js"></script><script src="../../../assets/vendor/prism/components/prism-http.min.js"></script>
+<script src="../../../assets/js/common.js"></script>
+</body></html>

@@ -3,17 +3,18 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>第 9 章：综合项目——工具调用计数器 · DSH 插件开发</title>
+    <title>第 9 章　综合项目：工具调用计数器 · DSH 插件开发</title>
     <meta name="description" content="从写、配、验、包、装到卸，完成一个范围清楚、能验证的综合项目。" />
     <link rel="stylesheet" href="../../../assets/vendor/prism/themes/prism-okaidia.css" />
     <link rel="stylesheet" href="../../../assets/css/main.css" />
     <link rel="stylesheet" href="../../../assets/css/dsh-plugin.css" />
-  </head>
-  <body data-course="dsh-plugin" data-chapter="09" class="dsh-course-page dsh-chapter-page">
+  <link rel="stylesheet" href="../../../assets/css/home.css">
+</head>
+  <body data-course="dsh-plugin" data-chapter="09" class="academic dsh-course-page dsh-chapter-page">
     <header class="topbar">
-      <a class="brand" href="../../../index.html"><span class="brand-mark">插</span><span>DSH 插件开发</span></a>
-      <div class="topbar-actions"><a class="platform-link" href="../../../index.html">课程平台</a><button class="chapter-switch" type="button" data-chapter-menu aria-haspopup="menu" aria-expanded="false">Chapter 9 · 综合项目</button><button class="icon-button" data-theme-toggle aria-label="切换深色模式">◐</button></div>
-    </header>
+  <a class="brand" href="../index.html">DSH 插件开发</a>
+  <div class="topbar-actions"><a class="platform-link" href="../../../index.html">课程目录</a><button class="chapter-switch" type="button" data-chapter-menu aria-expanded="false">章节导航</button><button class="icon-button" data-theme-toggle aria-label="切换深色模式">◐</button></div>
+</header>
 
     <main class="chapter-layout dsh-layout">
       <nav class="chapter-nav" aria-label="本页内容"><p>本章内容</p><a href="#s1">任务与统计契约</a>
@@ -22,12 +23,11 @@
         <a href="#s4">交付与评分</a>
         <a href="#s5">复盘问题</a>
         <a href="#s6">扩展方向</a>
-        <a href="#takeaway">带走句</a></nav>
+        <a href="#takeaway">小结</a></nav>
       <article class="chapter dsh-chapter">
         <header class="chapter-header">
-          <p class="eyebrow">CHAPTER 09 · FINAL PROJECT</p>
-          <p class="page-number">09</p>
-          <h1>综合项目：<br /><em>工具调用计数器</em></h1>
+          <p class="eyebrow">第 9 章</p>
+          <h1>综合项目：工具调用计数器</h1>
           <p class="lead">从写、配、验、包、装到卸，完成一个范围清楚、能验证的综合项目。</p>
           <aside class="dsh-note"><p>毕业项目。覆盖七环节图的<strong>全部 1–7 格</strong>：写、配、验、包、装、卸，并按明确的三档评分标准交付。</p></aside>
           <div class="dsh-stage-map" aria-label="本章对应的七环节"><span class="dsh-stage-label">七环节</span><div class="dsh-stage-track"><span class="dsh-stage active"><b>1</b>安装</span><span class="dsh-stage active"><b>2</b>加载</span><span class="dsh-stage active"><b>3</b>初始化</span><span class="dsh-stage active"><b>4</b>注册</span><span class="dsh-stage active"><b>5</b>触发</span><span class="dsh-stage active"><b>6</b>执行</span><span class="dsh-stage active"><b>7</b>展示</span></div></div>
@@ -99,12 +99,12 @@ export function apply(ctx: Context, config: Config) {
 
         <section id="s6"><p class="section-kicker">第 6 节</p><h2>扩展方向</h2><div class="dsh-table-wrap"><table class="comparison"><thead><tr><th>方向</th><th>新增能力</th><th>需要补充的知识</th></tr></thead><tbody><tr><td>按会话统计</td><td>会话分别计数</td><td>会话标识、状态范围</td></tr><tr><td>导出统计</td><td>JSON/CSV</td><td>文件路径、写入与错误处理</td></tr><tr><td>跨重启保留</td><td>恢复历史计数</td><td>持久化与并发更新</td></tr><tr><td>统计界面</td><td>面板查看次数</td><td>第 6 章的 Client + 插槽 + 通信</td></tr><tr><td>查询工具</td><td>Agent 查询统计</td><td>服务共享与工具注册（先定第 6 题）</td></tr></tbody></table></div></section>
 
-        <section class="page-summary dsh-summary" id="takeaway"><p class="section-kicker">本章带走句</p><blockquote><p>交付的不是源码，是别人能安装、能验证、出问题有办法定位的插件包——并且能用一句话说清它不做什么。</p></blockquote></section>
+        <section class="page-summary dsh-summary" id="takeaway"><p class="section-kicker">本章小结</p><blockquote><p>交付的不是源码，是别人能安装、能验证、出问题有办法定位的插件包——并且能用一句话说清它不做什么。</p></blockquote></section>
 
-        <footer class="chapter-footer"><a href="chapter-08.html">← 调试与分发</a><a class="next-question" href="appendix-a.html">JS/TS/Node 基础 →</a></footer>
+        <footer class="chapter-footer"><a href="chapter-08.html">← 插件调试、打包与分发</a><a class="next-question" href="appendix-a.html">JavaScript、TypeScript 与 Node.js 基础 →</a></footer>
       </article>
     </main>
-    <footer>DSH 插件开发 · 从看懂一个插件到交付一个插件</footer>
+    <footer class="colophon"><a href="../index.html">DSH 插件开发 · 课程大纲</a><a href="../../../index.html">课程目录</a></footer>
     <script src="../../../assets/vendor/prism/prism.js"></script>
     <script src="../../../assets/vendor/prism/components/prism-typescript.min.js"></script>
     <script src="../../../assets/vendor/prism/components/prism-bash.min.js"></script>

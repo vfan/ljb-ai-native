@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 7 章 · SSE 事件观察台</title>
+<style>
+body{max-width:780px;margin:6vh auto;padding:0 5vw;background:#f6f7f9;color:#18253d;font:17px/1.6 system-ui}
+small{color:#3653ab;font-weight:bold}h1{font-size:clamp(24px,5vw,34px);margin:.3em 0}
+button{background:#1946ac;color:white;border:0;border-radius:6px;padding:9px 16px;font:inherit;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}label{display:inline-block;margin:10px}#answer,pre{border-radius:10px;padding:18px;white-space:pre-wrap;overflow-wrap:anywhere}
+#answer{background:white;min-height:2em}pre{background:#162237;color:#d8ebff;min-height:9em;font:14px/1.45 monospace}
+</style>
+<small>07　/　POST + SSE　·　固定数据模拟</small>
+<h1>张三（1001）的成绩是多少？</h1>
+<button id="start">开始查询</button> <button id="stop" disabled>停止</button>
+<label><input type="checkbox" id="fail"> 模拟工具失败</label>
+<p role="status" id="state">等待查询</p>
+<div id="answer">这里只拼接 message.delta 的 text。</div>
+<h2>原始事件</h2>
+<pre id="events"></pre>
+<script>
+const [start, stop, fail, state, answer, events] =
+  ['start','stop','fail','state','answer','events'].map(id => document.getElementById(id));
+start.onclick = async () => {
+  const controller = new AbortController();
+  stop.onclick = () => controller.abort();
+  start.disabled = fail.disabled = true;
+  stop.disabled = false;
+  state.textContent = '连接中…';
+  answer.textContent = events.textContent = '';
+  try {
+    const response = await fetch(fail.checked ? '/chat?fail=1' : '/chat', {
+      method:'POST', signal:controller.signal
+    });
+    if (!response.ok) throw Error(`HTTP ${response.status}`);
+    const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+    let buffer = '';
+    while (true) {
+      const {done, value} = await reader.read();
+      if (done) throw Error('连接提前结束，未收到终止事件');
+      // 一次读取可能是半帧，也可能是多帧。这里只解析本实验的两行 LF 格式。
+      buffer += value;
+      let end;
+      while ((end = buffer.indexOf('\n\n')) !== -1) {
+        const frame = buffer.slice(0, end);
+        buffer = buffer.slice(end + 2);
+        events.textContent += frame + '\n\n';
+        const [eventLine, dataLine] = frame.split('\n');
+        const event = eventLine.slice(7);
+        const data = JSON.parse(dataLine.slice(6));
+        state.textContent = event;
+        if (event === 'message.delta') answer.textContent += data.text;
+        if (event === 'error') { state.textContent = data.message; return; }
+        if (event === 'message.end') { state.textContent = '已完成'; return; }
+      }
+    }
+  } catch (err) {
+    state.textContent = controller.signal.aborted ? '已取消，保留已收到的内容' : err.message;
+  } finally {
+    start.disabled = fail.disabled = false;
+    stop.disabled = true;
+  }
+};
+</script>
+</html>

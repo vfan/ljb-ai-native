@@ -3,17 +3,18 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>第 2 章：运行环境，与全书的地图 · DSH 插件开发</title>
+    <title>第 2 章　运行环境与插件生命周期 · DSH 插件开发</title>
     <meta name="description" content="分清 Host 与 Client、路径基准与“安装 ≠ 加载”的差别，再拿到全书的地图。" />
     <link rel="stylesheet" href="../../../assets/vendor/prism/themes/prism-okaidia.css" />
     <link rel="stylesheet" href="../../../assets/css/main.css" />
     <link rel="stylesheet" href="../../../assets/css/dsh-plugin.css" />
-  </head>
-  <body data-course="dsh-plugin" data-chapter="02" class="dsh-course-page dsh-chapter-page">
+  <link rel="stylesheet" href="../../../assets/css/home.css">
+</head>
+  <body data-course="dsh-plugin" data-chapter="02" class="academic dsh-course-page dsh-chapter-page">
     <header class="topbar">
-      <a class="brand" href="../../../index.html"><span class="brand-mark">插</span><span>DSH 插件开发</span></a>
-      <div class="topbar-actions"><a class="platform-link" href="../../../index.html">课程平台</a><button class="chapter-switch" type="button" data-chapter-menu aria-haspopup="menu" aria-expanded="false">Chapter 2 · 运行环境</button><button class="icon-button" data-theme-toggle aria-label="切换深色模式">◐</button></div>
-    </header>
+  <a class="brand" href="../index.html">DSH 插件开发</a>
+  <div class="topbar-actions"><a class="platform-link" href="../../../index.html">课程目录</a><button class="chapter-switch" type="button" data-chapter-menu aria-expanded="false">章节导航</button><button class="icon-button" data-theme-toggle aria-label="切换深色模式">◐</button></div>
+</header>
 
     <main class="chapter-layout dsh-layout">
       <nav class="chapter-nav" aria-label="本页内容"><p>本章内容</p><a href="#s1">Host 与 Client：代码在哪里运行？</a>
@@ -22,12 +23,11 @@
         <a href="#s4">全书主图：插件的七个环节</a>
         <a href="#s5">日志去哪里看？</a>
         <a href="#s6">练习</a>
-        <a href="#takeaway">带走句</a></nav>
+        <a href="#takeaway">小结</a></nav>
       <article class="chapter dsh-chapter">
         <header class="chapter-header">
-          <p class="eyebrow">CHAPTER 02 · HOST / CLIENT / PATHS</p>
-          <p class="page-number">02</p>
-          <h1>运行环境，<br /><em>与全书的地图</em></h1>
+          <p class="eyebrow">第 2 章</p>
+          <h1>运行环境与插件生命周期</h1>
           <p class="lead">分清 Host 与 Client、路径基准与“安装 ≠ 加载”的差别，再拿到全书的地图。</p>
           <div class="dsh-objectives"><p class="section-kicker">本章目标</p><ul><li>分清 Host 与 Client 的职责边界，知道每类日志去哪里看。</li><li>说清楚三种路径解析基准的区别。</li><li>用"插件的七个环节"这张全书主图定位任何插件问题——主图在本章末尾引入，之后每一章开头都会标注自己在图上的位置。</li></ul></div>
           <p>语言与模块基础不在正课范围内，需要补的同学先读<a href="appendix-a.html">附录 A</a>。</p>
@@ -47,12 +47,12 @@ import { greet } from './greet.js'          // 相对当前模块文件</code></
 
         <section id="s6"><p class="section-kicker">第 6 节</p><h2>练习</h2><p>不写代码，回答：</p><ol><li>一个 Host 插件和一个 Client 插件各自崩溃时，你分别在什么地方能看到错误？</li><li>"包已安装但没有任何效果"，对应七环节图的哪几格？按什么顺序排查？</li><li><code class="inline-code">readFile('./config.json')</code> 和 <code class="inline-code">import x from './util.js'</code> 里的 <code class="inline-code">./</code> 分别相对什么？</li><li>为什么插件资源不该用 <code class="inline-code">process.cwd()</code> 拼路径？</li></ol></section>
 
-        <section class="page-summary dsh-summary" id="takeaway"><p class="section-kicker">本章带走句</p><blockquote><p>Host 干进程的事，Client 干浏览器的事；<code class="inline-code">./</code> 相对谁要先问清楚；装上了不等于加载了。</p></blockquote></section>
+        <section class="page-summary dsh-summary" id="takeaway"><p class="section-kicker">本章小结</p><blockquote><p>Host 干进程的事，Client 干浏览器的事；<code class="inline-code">./</code> 相对谁要先问清楚；装上了不等于加载了。</p></blockquote></section>
 
-        <footer class="chapter-footer"><a href="chapter-01.html">← 插件是什么</a><a class="next-question" href="chapter-03.html">第一个插件 →</a></footer>
+        <footer class="chapter-footer"><a href="chapter-01.html">← 插件的适用场景与信任边界</a><a class="next-question" href="chapter-03.html">插件的编写与加载 →</a></footer>
       </article>
     </main>
-    <footer>DSH 插件开发 · 从看懂一个插件到交付一个插件</footer>
+    <footer class="colophon"><a href="../index.html">DSH 插件开发 · 课程大纲</a><a href="../../../index.html">课程目录</a></footer>
     <script src="../../../assets/vendor/prism/prism.js"></script>
     <script src="../../../assets/vendor/prism/components/prism-typescript.min.js"></script>
     <script src="../../../assets/vendor/prism/components/prism-bash.min.js"></script>

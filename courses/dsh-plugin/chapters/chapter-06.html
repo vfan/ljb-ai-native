@@ -3,17 +3,18 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>第 6 章：最小 Client 插件：亲手写一次浏览器那一半 · DSH 插件开发</title>
+    <title>第 6 章　Client 插件与 Host 通信 · DSH 插件开发</title>
     <meta name="description" content="第一次写 Client 半区：把一个组件注册进插槽，并让它显示 Host 的数据。" />
     <link rel="stylesheet" href="../../../assets/vendor/prism/themes/prism-okaidia.css" />
     <link rel="stylesheet" href="../../../assets/css/main.css" />
     <link rel="stylesheet" href="../../../assets/css/dsh-plugin.css" />
-  </head>
-  <body data-course="dsh-plugin" data-chapter="06" class="dsh-course-page dsh-chapter-page">
+  <link rel="stylesheet" href="../../../assets/css/home.css">
+</head>
+  <body data-course="dsh-plugin" data-chapter="06" class="academic dsh-course-page dsh-chapter-page">
     <header class="topbar">
-      <a class="brand" href="../../../index.html"><span class="brand-mark">插</span><span>DSH 插件开发</span></a>
-      <div class="topbar-actions"><a class="platform-link" href="../../../index.html">课程平台</a><button class="chapter-switch" type="button" data-chapter-menu aria-haspopup="menu" aria-expanded="false">Chapter 6 · Client 插件</button><button class="icon-button" data-theme-toggle aria-label="切换深色模式">◐</button></div>
-    </header>
+  <a class="brand" href="../index.html">DSH 插件开发</a>
+  <div class="topbar-actions"><a class="platform-link" href="../../../index.html">课程目录</a><button class="chapter-switch" type="button" data-chapter-menu aria-expanded="false">章节导航</button><button class="icon-button" data-theme-toggle aria-label="切换深色模式">◐</button></div>
+</header>
 
     <main class="chapter-layout dsh-layout">
       <nav class="chapter-nav" aria-label="本页内容"><p>本章内容</p><a href="#s1">要解决的问题</a>
@@ -21,12 +22,11 @@
         <a href="#s3">操作与预期结果</a>
         <a href="#s4">常见问题</a>
         <a href="#s5">练习</a>
-        <a href="#takeaway">带走句</a></nav>
+        <a href="#takeaway">小结</a></nav>
       <article class="chapter dsh-chapter">
         <header class="chapter-header">
-          <p class="eyebrow">CHAPTER 06 · CLIENT HALF / SLOTS / ROUTES</p>
-          <p class="page-number">06</p>
-          <h1>最小 Client 插件：<br /><em>浏览器那一半</em></h1>
+          <p class="eyebrow">第 6 章</p>
+          <h1>Client 插件与 Host 通信</h1>
           <p class="lead">第一次写 Client 半区：把一个组件注册进插槽，并让它显示 Host 的数据。</p>
           <p>前 5 章你写的全部是 Host 侧代码；本章第一次写 Client 半区，并完整走通七环节图的<strong>第 7 格：展示</strong>。</p>
           <p>素材来自课程自带的 <code class="inline-code">hello-dsh</code> 示例（一个双半区最小插件）。本章在它的基础上做三步改造，而不是从零开始——<strong>读契约、改组件、加通信</strong>。</p>
@@ -64,12 +64,12 @@
 
         <section id="s5"><p class="section-kicker">第 5 节</p><h2>练习</h2><ol><li>徽章的点击计数和第 3 步的 Host 计数，分别是什么——配置、Client 状态还是 Host 状态？（对照第 5 章）</li><li>为什么 <code class="inline-code">require('react')</code> 不会装第二份 React？如果自己 import 一个打包过的 React 会怎样？</li><li>把徽章从"显示 Host 计数"改成"点击时清零 Host 计数"，通信方向发生了什么变化？需要 Host 增加什么？</li><li>卸载插件后，浏览器里残留了什么？Reload 页面前后分别检查。</li></ol></section>
 
-        <section class="page-summary dsh-summary" id="takeaway"><p class="section-kicker">本章带走句</p><blockquote><p>Client 是同一套 Cordis 约定跑在浏览器里——位置来自插槽契约，数据来自与 Host 的显式通信；两端没有共享内存，路由字符串两端各写一份、必须一字不差。</p></blockquote></section>
+        <section class="page-summary dsh-summary" id="takeaway"><p class="section-kicker">本章小结</p><blockquote><p>Client 是同一套 Cordis 约定跑在浏览器里——位置来自插槽契约，数据来自与 Host 的显式通信；两端没有共享内存，路由字符串两端各写一份、必须一字不差。</p></blockquote></section>
 
-        <footer class="chapter-footer"><a href="chapter-05.html">← 配置与组合</a><a class="next-question" href="chapter-07.html">真实案例 →</a></footer>
+        <footer class="chapter-footer"><a href="chapter-05.html">← 配置、状态与界面插槽</a><a class="next-question" href="chapter-07.html">声音通知插件源码分析 →</a></footer>
       </article>
     </main>
-    <footer>DSH 插件开发 · 从看懂一个插件到交付一个插件</footer>
+    <footer class="colophon"><a href="../index.html">DSH 插件开发 · 课程大纲</a><a href="../../../index.html">课程目录</a></footer>
     <script src="../../../assets/vendor/prism/prism.js"></script>
     <script src="../../../assets/vendor/prism/components/prism-typescript.min.js"></script>
     <script src="../../../assets/vendor/prism/components/prism-bash.min.js"></script>

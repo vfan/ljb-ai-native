@@ -1,25 +1,103 @@
-/* Platform home: course catalog and two runnable projects */
-
-.platform-section { margin-top: 52px; }
-.platform-section .section-heading { margin-bottom: 22px; }
-.platform-section .section-heading h2 { margin-bottom: 0; }
-
-.project-card { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(270px, .55fr); overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); box-shadow: var(--shadow); }
-.project-main { display: flex; flex-direction: column; justify-content: center; padding: 28px; }
-.project-card + .project-card { margin-top: 14px; }
-.project-badge { display: inline-block; margin-bottom: 13px; padding: 6px 9px; border-radius: 999px; background: var(--accent-weak); color: var(--accent); font: 800 11px ui-monospace, monospace; letter-spacing: .6px; }
-.project-main h3 { margin: 0; font-size: clamp(24px, 3vw, 32px); line-height: 1.15; letter-spacing: -1px; }
-.project-main > p { max-width: 700px; margin: 12px 0 0; color: var(--muted); font-size: 15px; }
-.project-run { display: flex; flex-direction: column; justify-content: center; padding: 26px; background: var(--code); color: #dce9e1; }
-.run-label { color: #a9cab9; font: 700 11px ui-monospace, monospace; letter-spacing: .7px; text-transform: uppercase; }
-.project-run pre { overflow: auto; margin: 13px 0 0; padding: 15px; border: 1px solid #314039; border-radius: 8px; background: #09100d; color: #dce9e1; font: 12px/1.8 ui-monospace, SFMono-Regular, Menlo, monospace; }
-.project-run p { margin: 13px 0 0; color: #b8c9bf; font-size: 13px; }
-.project-readme { margin: 12px 0 0; }
-.project-readme a { color: #9de0b7; font-size: 13px; font-weight: 700; }
-.project-readme a:hover { text-decoration: underline; text-underline-offset: 2px; }
-
-@media (max-width: 860px) {
-  .project-card { grid-template-columns: 1fr; }
-  .project-main { padding: 20px; }
-  .project-run { padding: 20px; }
+/* Shared typography for the catalogue, syllabi and reading view. */
+body.academic:not(.dark),body.academic.dark {
+  --ink:#172333; --muted:#536173; --accent:#194e93; --accent-weak:#edf3fb;
+  --bg:#fff; --surface:#fff; --line:#dae0e7; --rule:#8796a8; --wash:#f5f7fa;
+  --code:#182231; --shadow:none; --measure:1040px; --gutter:clamp(20px,5vw,60px);
+  --dsh-soft:var(--wash); --dsh-line:var(--line); --dsh-mute-line:var(--rule);
+  font-family:system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;
+  -webkit-font-smoothing:antialiased;
 }
+body.academic.dark {
+  color-scheme:dark; --bg:#111821; --surface:#111821; --ink:#edf2fa; --muted:#b0bdce;
+  --line:#334151; --rule:#687c96; --wash:#192432; --accent:#98c2ff; --accent-weak:#203554; --code:#0b111a;
+}
+.academic :focus-visible { outline:2px solid var(--accent); outline-offset:3px }
+.academic .topbar {
+  height:62px; padding-inline:max(var(--gutter),calc((100% - var(--measure))/2));
+  background:var(--bg); border-top:3px solid var(--accent); border-bottom:1px solid var(--line); backdrop-filter:none;
+}
+.academic .brand { font-size:17px; font-weight:670; letter-spacing:-.3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:block }
+.academic .topbar-actions { gap:22px; color:var(--muted); font-size:14px }
+.academic .topbar-actions a:hover,.academic .brand:hover,.academic .chapter-footer a:hover,.academic .colophon a:hover { color:var(--accent) }
+.academic .icon-button { border:0; width:28px; height:36px; color:var(--muted); font-size:19px }
+.academic .chapter-switch,.academic .play-toggle { font:inherit; letter-spacing:0; border:none; padding:6px 0; background:none; color:var(--muted) }
+.academic .chapter-dropdown { border-radius:4px; box-shadow:0 6px 18px #142c4512; max-height:min(70vh,620px); overflow:auto }
+.academic .chapter-dropdown a.active { background:var(--accent-weak); color:var(--accent) }
+.catalog,.academic .colophon { width:min(var(--measure),calc(100% - 2 * var(--gutter))); margin-inline:auto }
+.academic .intro { padding:clamp(36px,5vw,60px) 0 0 }
+.academic .intro h1,.academic .chapter .chapter-header h1 { font-size:clamp(28px,3.5vw,40px); font-weight:680; line-height:1.32; letter-spacing:-.035em; margin:0; text-wrap:balance }
+.academic .intro p,.academic .chapter .chapter-header .lead { font-size:16px; color:var(--muted); margin:14px 0 0; line-height:1.85; max-width:780px }
+.catalog section { margin-top:42px; scroll-margin-top:80px }
+.catalog h2 { font-size:19px; line-height:1.5; letter-spacing:0; margin:0; padding:0 0 12px; border-bottom:1px solid var(--rule) }
+.listing { list-style:none; padding:0; margin:0 }
+.listing a { display:grid; align-items:center; gap:20px; padding:24px 8px; grid-template-columns:48px minmax(0,1fr) 146px 24px; border-bottom:1px solid var(--line) }
+.listing .number { font:500 16px ui-monospace,monospace; color:var(--accent); align-self:start; padding-top:6px }
+.listing h3 { font-size:21px; letter-spacing:-.02em; line-height:1.4; font-weight:650; margin:0 }
+.listing p { font-size:15px; margin:6px 0 0; line-height:1.8; color:var(--muted); text-wrap:pretty }
+.listing .extent { font-size:14px; text-align:right; color:var(--muted); font-variant-numeric:tabular-nums }
+.listing a > span:last-child,.track a::after { font-size:19px; color:var(--accent); text-align:right }
+.resources a { grid-template-columns:210px 1fr auto; font-size:14px; color:var(--muted); padding-block:16px }
+.resources a strong { font-size:16px; color:var(--ink); font-weight:600 }
+.resources a > span:last-child { font-size:14px }
+.academic .colophon { display:flex; justify-content:space-between; padding:28px 0 36px; color:var(--muted); font-size:13px; border:0; background:none }
+/* Course syllabi */
+.catalog dl { margin:0; display:grid; grid-template-columns:105px minmax(0,1fr); gap:8px 20px; font-size:15px; padding:18px 0; border-bottom:1px solid var(--line) }
+.catalog dt { color:var(--muted) }
+.catalog dd { margin:0; overflow-wrap:anywhere }
+.catalog dd a { text-decoration:underline; text-underline-offset:4px; color:var(--accent); margin-right:1em; display:inline-block }
+.track { display:grid; grid-template-columns:28% 1fr; gap:15px; padding:14px 0; border-bottom:1px solid var(--line) }
+.track h3 { font-size:16px; margin:0; font-weight:630; padding:10px 0; color:var(--accent) }
+.track a { display:grid; grid-template-columns:42px 1fr auto; align-items:center; gap:6px; padding:10px; font-size:16px }
+.track a + a { border-top:1px solid var(--line) }
+.track b { font:400 14px ui-monospace,monospace; color:var(--muted) }
+.track a::after { content:'→'; font-size:16px }
+.listing a:hover,.track a:hover { background:var(--wash); color:var(--accent) }
+.listing a:hover strong { color:var(--accent) }
+/* Keep lecture and presentation geometry independent. */
+.academic:not(.play-mode) .chapter-layout { max-width:calc(var(--measure) + 2 * var(--gutter)); padding:44px var(--gutter) 68px; grid-template-columns:190px minmax(0,1fr); gap:50px }
+.academic:not(.play-mode) .chapter-nav { top:88px; max-height:calc(100vh - 112px); overflow:auto }
+.academic:not(.play-mode) .chapter-header { padding:0 0 26px }
+.academic .chapter { overflow-wrap:anywhere; min-width:0 }
+.academic .chapter .chapter-header h1 { font-size:clamp(26px,3vw,34px) }
+.academic .chapter .eyebrow,.academic .chapter .section-kicker { color:var(--accent); font-weight:600; font-size:13px; line-height:1.6; letter-spacing:0; margin:0 0 8px }
+.academic .catalog.launch-main { padding:0 }
+.academic.play-mode .catalog { width:auto; max-width:none }
+.academic .chapter h2 { font-size:clamp(21px,2vw,24px); line-height:1.45; letter-spacing:-.02em }
+.academic .chapter section { scroll-margin-top:84px }
+.academic .chapter .target { background:none; padding:0; color:var(--muted); margin-top:12px; font-weight:500 }
+.academic .chapter :is(.experiment,details,.diagnosis-callout,.before,.after,.dsh-objectives,.dsh-note,.dsh-quote,.dsh-pause,.page-summary,.course-diagram,.code-block,.dsh-table-wrap) { border-radius:4px; box-shadow:none }
+.academic .chapter :is(.experiment,details,.diagnosis-callout,.before,.after,.dsh-objectives,.dsh-note,.dsh-quote,.dsh-pause,.page-summary) { border:0; border-left:2px solid var(--accent); background:var(--wash); padding:16px 20px }
+.academic .chapter .dsh-pause::before { content:none }
+.academic .chapter .page-summary blockquote { border:0; padding:0; background:none; font-size:17px }
+.academic .chapter :is(.dsh-stage,.inline-code,.comparison th) { background:var(--wash); border-radius:2px }
+.academic .chapter .dsh-stage.active { color:var(--accent); background:var(--accent-weak) }
+.academic .chapter .experiment button[aria-pressed=true],.academic .chapter [data-trace] button:first-of-type { background:#194e93 }
+.academic .chapter p a,.academic .chapter-footer a { color:var(--accent); text-underline-offset:3px }
+.academic .chapter-footer .next-question { display:block; font-size:14px; max-width:52% }
+@media(max-width:900px){
+  .academic:not(.play-mode) .chapter-layout { display:block; padding-top:28px }
+  .academic .chapter-nav { display:none }
+  .listing a { gap:12px; grid-template-columns:32px 1fr 20px }
+  .listing .extent { grid-area:2/2; text-align:left; font-size:13px }
+  .listing a > span:last-child { grid-area:1/3 }
+  .resources a { grid-template-columns:165px 1fr auto }
+  .track { grid-template-columns:1fr; gap:0 }
+}
+@media(max-width:620px){
+  .academic .topbar { height:56px; gap:10px; padding-inline:16px }
+  .academic .topbar-actions { gap:12px; font-size:13px }
+  .academic .brand { font-size:15px }
+  .academic .chapter-switch { max-width:none }
+  .academic .intro p,.listing p { font-size:14px }
+  .catalog section { margin-top:30px }
+  .listing a { padding:19px 0; grid-template-columns:24px 1fr 16px; gap:8px }
+  .listing h3 { font-size:18px }
+  .listing .number { font-size:14px; padding-top:4px }
+  .resources a { grid-template-columns:1fr auto; gap:4px }
+  .resources a > span:last-child { grid-area:1/2; font-size:13px }
+  .resources a > span:first-of-type { grid-column:1/-1 }
+  .catalog dl { grid-template-columns:66px 1fr; gap:12px; font-size:14px }
+  .track a { padding:12px 0; grid-template-columns:25px 1fr auto; font-size:15px }
+  .academic .colophon { font-size:12px }
+}
+@media(prefers-reduced-motion:reduce){html:has(.academic){scroll-behavior:auto}.academic *{transition:none!important;animation:none!important}}
