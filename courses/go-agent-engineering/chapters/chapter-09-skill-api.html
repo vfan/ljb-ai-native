@@ -17,7 +17,7 @@
   <a href="#s3">用 curl 调用 HTTP API</a>
   <a href="#s4">Token 与访问权限</a>
   <a href="#s5">编写成绩查询 Skill</a>
-  <a href="#s6">两种调用方式对比</a>
+  <a href="#s6">课堂讨论</a>
 </nav>
 <article class="chapter agent-chapter">
 <header class="chapter-header">
@@ -118,21 +118,10 @@
   <p>整个过程中，教务系统没有新增模型，也没有新增聊天页面。<strong>系统提供查询接口，Skill 说明查询方法，Agent 借助工具发送请求，服务端根据凭证决定是否放行。</strong></p>
 </section>
 <section id="s6">
-  <p class="section-kicker">06 / 两种调用方式对比</p>
+  <p class="section-kicker">06 / 课堂讨论</p>
   <h2>在学业助手的会话里查成绩，和在外部 Agent 里查，有什么区别？</h2>
-  <p>老师在两个对话框里输入同一句话：“查一下张三这学期的成绩，找出分数最低的课程。”两边都答“数据结构，72 分”。如果查看教务系统收到的请求，会看到什么？</p>
-  <table class="comparison">
-    <thead><tr><th scope="col">对比项</th><th scope="col">学业助手内置会话</th><th scope="col">外部 Agent 通过 Skill 查询</th></tr></thead>
-    <tbody>
-      <tr><th scope="row">谁负责推理？</th><td>学业助手调用的模型理解老师的问题，决定先查谁、再查什么，并组织回答。</td><td>外部 Agent 调用的模型根据老师的问题和 Skill 说明决定步骤，拿到成绩后组织回答。</td></tr>
-      <tr><th scope="row">系统收到什么？</th><td>浏览器向 <code>POST /api/sessions/:id/chat</code> 发送老师的原话。</td><td>外部 Agent 分别向 <code>GET /api/students</code> 和 <code>GET /api/grades</code> 发送带有姓名、学生 ID、学期等参数的请求。</td></tr>
-      <tr><th scope="row">如何调用业务功能？</th><td>服务端的 Eino Agent 调用 <code>query_student</code> 和 <code>query_grades</code>，由 Go 工具在进程内调用业务服务。</td><td>外部 Agent 按 Skill 说明运行 <code>curl</code>，携带 Token，通过 HTTP API 跨进程访问业务服务。</td></tr>
-    </tbody>
-  </table>
-  <p><strong>判断推理发生在哪一端，就看谁把“查张三的成绩”拆成了“先找学生，再用 ID 查成绩”这两步。</strong>在本章的外部接入方式中，教务系统只需处理具体的业务请求，不必再调用模型理解老师的原话。</p>
-  <p>把“查成绩”换成“把 72 分改成 82 分”，两条路径仍有一个共同点：无论谁负责推理，是否允许修改都要由教务系统核验。下一章讨论如何确认老师批准的正是这笔修改。</p>
 </section>
-<footer class="chapter-footer"><a href="chapter-08-acceptance.html">← Agent 测试与评估</a><a class="next-question" href="chapter-10-approval.html">人工确认与任务恢复 →</a></footer></article></main>
+<footer class="chapter-footer"><a href="chapter-08-acceptance.html">← Agent 测试与评估</a><a class="next-question" href="../index.html">返回课程大纲 →</a></footer></article></main>
 <footer class="colophon"><a href="../index.html">全栈 Agent 开发实践 · 课程大纲</a><a href="../../../index.html">课程目录</a></footer>
 <script src="../../../assets/vendor/prism/prism.js"></script><script src="../../../assets/vendor/prism/components/prism-bash.min.js"></script><script src="../../../assets/vendor/prism/components/prism-http.min.js"></script>
 <script src="../../../assets/js/common.js"></script>

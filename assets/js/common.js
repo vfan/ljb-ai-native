@@ -29,8 +29,7 @@
       ["06", "会话与上下文管理", "chapters/chapter-06-context.html"],
       ["07", "Agent 服务接口与流式响应", "chapters/chapter-07-http.html"],
       ["08", "Agent 测试与评估", "chapters/chapter-08-acceptance.html"],
-      ["09", "Skill 与外部 API 集成", "chapters/chapter-09-skill-api.html"],
-      ["10", "人工确认与任务恢复", "chapters/chapter-10-approval.html"]
+      ["09", "Skill 与外部 API 集成", "chapters/chapter-09-skill-api.html"]
     ];
     const kafkaChapters = [
       ['01', '同步订单链路为什么失控', 'index.html'],
